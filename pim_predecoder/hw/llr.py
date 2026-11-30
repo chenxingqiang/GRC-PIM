@@ -114,9 +114,15 @@ def hw_drift_score_q16(noisy_bits_3d: np.ndarray) -> int:
     return (disagree * 65535) // total
 
 
-def int8_to_llr3(v: int) -> int:
-    """Saturate GRC int8 LLR to ECC 3-bit signed prior (LLR_INT8_TO_ECC3.v)."""
-    v = int(v)
+ECC3_SHIFT = 1   # 1/2-nat GRC lanes -> 1-nat ECC priors (LLR_I8_VEC_TO_ECC9.SHIFT)
+
+
+def int8_to_llr3(v: int, shift: int = ECC3_SHIFT) -> int:
+    """GRC int8 LLR lane -> ECC 3-bit signed prior (LLR_INT8_TO_ECC3.v).
+
+    Arithmetic (floor) shift by shift, then saturate to [-4, 3].
+    """
+    v = int(v) >> shift
     if v > 3:
         return 3
     if v < -4:
@@ -124,10 +130,10 @@ def int8_to_llr3(v: int) -> int:
     return v
 
 
-def int8_vec_to_ecc9(llr_i8: np.ndarray) -> np.ndarray:
+def int8_vec_to_ecc9(llr_i8: np.ndarray, shift: int = ECC3_SHIFT) -> np.ndarray:
     """Quantize (3,) int8 GRC output to (3,) 3-bit signed LLRs, flat ECC order c0,c1,c2."""
     llr_i8 = np.asarray(llr_i8, dtype=np.int32).reshape(3)
-    return np.array([int8_to_llr3(x) for x in llr_i8], dtype=np.int32)
+    return np.array([int8_to_llr3(x, shift) for x in llr_i8], dtype=np.int32)
 
 
 def pack_ecc_input_llr(

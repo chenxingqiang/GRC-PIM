@@ -27,7 +27,7 @@ Off-chip / CPU owns:
 | Bit mean / disagree | Per-symbol over cycles | Stability features |
 | Entropy | From B′ distribution | 1-D |
 | Column index | `linspace(-1,1,n)` | Position prior |
-| INT8 quantize | `hw.feat.float_feat_to_int8()` | Maps to `FEAT_IN` bus |
+| INT8 quantize | `hw.fixed_point.quantise_features()` | Maps to `FEAT_IN` bus (V2 contract; LLR divisor 2.5) |
 
 ## FEAT_IN bus format
 
@@ -42,6 +42,12 @@ feat_i8[i] = sat8( round( 127 * (feat_f32[i] + offset[i]) / divisor[i] ) )
 ```
 
 Divisors match training ranges: LLR/20, histogram [0,1], bit mean centered, etc.
+
+## Numerical boundary
+
+The 425-parameter floating-point model used for the headline ECC results clips its residual with tanh and scales it by the per-symbol gate. The V2 fixed-point datapath (`hw/fixed_point.py`, `rtl/INT8_GEMV_MLP.v`) reproduces this: int8 LLR lanes in 1/2-nat units, feature divisors folded into the INT8 weights, int32 accumulators requantised by `(M, n)` pairs, 256-entry tanh and sigmoid look-ups, and `sat8(anchor + (tanh_lut[z] * sigmoid_lut[g]) >> 16)`. The superseded V1 prototype (`hw/legacy_int8.py`, `rtl/Weights_v1`) added an unscaled FC2 slice to a 3-bit look-up anchor and did not reproduce the floating-point gain; the paired diagnostics in `scripts/paired_precision_*` document both.
+
+A closed gate returns the integer anchor at `GRC_PIM_TOP.OUT_LLR`. In the cascade testbench, however, `USE_GRC_LLR=use_gemv`: on rejection the downstream ECC mux selects `BUFFER_LLR`, and on acceptance only information-symbol priors are replaced. The adapter saturates lanes to signed three bits; e.g. four clean reads of symbol 2 give (4,4,8) before saturation and (3,3,3) afterwards. See `scripts/paired_precision_diagnostic.py` for a paired software-BP diagnostic, not an ECC_TOP measurement.
 
 ## ECC integration boundary
 

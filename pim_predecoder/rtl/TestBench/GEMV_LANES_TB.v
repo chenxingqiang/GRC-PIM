@@ -20,16 +20,16 @@
 `define NSYM 5
 `endif
 `ifndef EXP_OUT0
-`define EXP_OUT0 8'sd4
+`define EXP_OUT0 8'sd0
 `endif
 `ifndef EXP_OUT1
-`define EXP_OUT1 8'sd27
+`define EXP_OUT1 -8'sd1
 `endif
 `ifndef EXP_OUT2
-`define EXP_OUT2 8'sd71
+`define EXP_OUT2 8'sd4
 `endif
 `ifndef EXP_GATE
-`define EXP_GATE 16'd62914
+`define EXP_GATE 16'd53580
 `endif
 
 module GEMV_LANES_TB;

@@ -120,6 +120,33 @@
     "n_within_1lsb_total": 0,
     "n_codewords_total": 100000,
     "n_seeds": 10,
+    "pooled": {
+      "total": 100000,
+      "accepted": 92396,
+      "beneficial": 15836,
+      "rejected_beneficial": 1221,
+      "harmful": 644,
+      "accepted_harmful": 605,
+      "coverage": 0.92396,
+      "false_rejection": 0.07710280373831775,
+      "harmful_leakage": 0.9394409937888198
+    },
+    "pooled_in_drift_band": {
+      "total": 98708,
+      "accepted": 92396,
+      "beneficial": 15527,
+      "rejected_beneficial": 912,
+      "harmful": 630,
+      "accepted_harmful": 605,
+      "coverage": 0.9360538152935932,
+      "false_rejection": 0.05873639466735364,
+      "harmful_leakage": 0.9603174603174603
+    },
+    "block_to_codeword": {
+      "block_rejected": 0,
+      "readmitted": 0,
+      "newly_rejected": 7604
+    },
     "gain_block_seeds": [
       2.3219308247814516,
       2.5670576236613973,
@@ -207,6 +234,17 @@
     "risk_coverage": [
       {
         "tau_g": 0.3,
+        "pooled": {
+          "total": 100000,
+          "accepted": 98708,
+          "beneficial": 15836,
+          "rejected_beneficial": 309,
+          "harmful": 644,
+          "accepted_harmful": 630,
+          "coverage": 0.98708,
+          "false_rejection": 0.01951250315736297,
+          "harmful_leakage": 0.9782608695652174
+        },
         "coverage": 0.98708,
         "false_rejection": 0.01678032343502166,
         "harmful_leakage": 0.9734305172519458,
@@ -216,6 +254,17 @@
       },
       {
         "tau_g": 0.4,
+        "pooled": {
+          "total": 100000,
+          "accepted": 98708,
+          "beneficial": 15836,
+          "rejected_beneficial": 309,
+          "harmful": 644,
+          "accepted_harmful": 630,
+          "coverage": 0.98708,
+          "false_rejection": 0.01951250315736297,
+          "harmful_leakage": 0.9782608695652174
+        },
         "coverage": 0.98708,
         "false_rejection": 0.01678032343502166,
         "harmful_leakage": 0.9734305172519458,
@@ -225,6 +274,17 @@
       },
       {
         "tau_g": 0.5,
+        "pooled": {
+          "total": 100000,
+          "accepted": 98708,
+          "beneficial": 15836,
+          "rejected_beneficial": 309,
+          "harmful": 644,
+          "accepted_harmful": 630,
+          "coverage": 0.98708,
+          "false_rejection": 0.01951250315736297,
+          "harmful_leakage": 0.9782608695652174
+        },
         "coverage": 0.98708,
         "false_rejection": 0.01678032343502166,
         "harmful_leakage": 0.9734305172519458,
@@ -234,6 +294,17 @@
       },
       {
         "tau_g": 0.55,
+        "pooled": {
+          "total": 100000,
+          "accepted": 98707,
+          "beneficial": 15836,
+          "rejected_beneficial": 309,
+          "harmful": 644,
+          "accepted_harmful": 630,
+          "coverage": 0.98707,
+          "false_rejection": 0.01951250315736297,
+          "harmful_leakage": 0.9782608695652174
+        },
         "coverage": 0.98707,
         "false_rejection": 0.01678032343502166,
         "harmful_leakage": 0.9734305172519458,
@@ -243,6 +314,17 @@
       },
       {
         "tau_g": 0.6,
+        "pooled": {
+          "total": 100000,
+          "accepted": 92396,
+          "beneficial": 15836,
+          "rejected_beneficial": 1221,
+          "harmful": 644,
+          "accepted_harmful": 605,
+          "coverage": 0.92396,
+          "false_rejection": 0.07710280373831775,
+          "harmful_leakage": 0.9394409937888198
+        },
         "coverage": 0.92396,
         "false_rejection": 0.06259646989386981,
         "harmful_leakage": 0.9294801529532208,
@@ -252,6 +334,17 @@
       },
       {
         "tau_g": 0.65,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69259,
+          "beneficial": 15836,
+          "rejected_beneficial": 6119,
+          "harmful": 644,
+          "accepted_harmful": 457,
+          "coverage": 0.69259,
+          "false_rejection": 0.38639808032331396,
+          "harmful_leakage": 0.7096273291925466
+        },
         "coverage": 0.69259,
         "false_rejection": 0.30804578376472724,
         "harmful_leakage": 0.6818754170697965,
@@ -261,6 +354,17 @@
       },
       {
         "tau_g": 0.7,
+        "pooled": {
+          "total": 100000,
+          "accepted": 68982,
+          "beneficial": 15836,
+          "rejected_beneficial": 6208,
+          "harmful": 644,
+          "accepted_harmful": 456,
+          "coverage": 0.68982,
+          "false_rejection": 0.3920181864107098,
+          "harmful_leakage": 0.7080745341614907
+        },
         "coverage": 0.68982,
         "false_rejection": 0.31253889824567727,
         "harmful_leakage": 0.6802360728075014,
@@ -270,6 +374,17 @@
       },
       {
         "tau_g": 0.8,
+        "pooled": {
+          "total": 100000,
+          "accepted": 66274,
+          "beneficial": 15836,
+          "rejected_beneficial": 6759,
+          "harmful": 644,
+          "accepted_harmful": 438,
+          "coverage": 0.66274,
+          "false_rejection": 0.42681232634503663,
+          "harmful_leakage": 0.6801242236024845
+        },
         "coverage": 0.66274,
         "false_rejection": 0.3372521519416962,
         "harmful_leakage": 0.665601926466038,
@@ -279,6 +394,17 @@
       },
       {
         "tau_g": 0.9,
+        "pooled": {
+          "total": 100000,
+          "accepted": 49267,
+          "beneficial": 15836,
+          "rejected_beneficial": 9558,
+          "harmful": 644,
+          "accepted_harmful": 309,
+          "coverage": 0.49267,
+          "false_rejection": 0.6035615054306643,
+          "harmful_leakage": 0.4798136645962733
+        },
         "coverage": 0.49267,
         "false_rejection": 0.5097897717774642,
         "harmful_leakage": 0.48423607280750136,
@@ -288,6 +414,17 @@
       },
       {
         "tau_g": 0.95,
+        "pooled": {
+          "total": 100000,
+          "accepted": 39438,
+          "beneficial": 15836,
+          "rejected_beneficial": 9952,
+          "harmful": 644,
+          "accepted_harmful": 270,
+          "coverage": 0.39438,
+          "false_rejection": 0.6284415256377873,
+          "harmful_leakage": 0.4192546583850932
+        },
         "coverage": 0.39438,
         "false_rejection": 0.609034104271167,
         "harmful_leakage": 0.3867360728075014,
@@ -418,6 +555,33 @@
     "n_within_1lsb_total": 0,
     "n_codewords_total": 100000,
     "n_seeds": 10,
+    "pooled": {
+      "total": 100000,
+      "accepted": 78650,
+      "beneficial": 13496,
+      "rejected_beneficial": 2497,
+      "harmful": 353,
+      "accepted_harmful": 293,
+      "coverage": 0.7865,
+      "false_rejection": 0.1850177830468287,
+      "harmful_leakage": 0.830028328611898
+    },
+    "pooled_in_drift_band": {
+      "total": 99986,
+      "accepted": 78650,
+      "beneficial": 13494,
+      "rejected_beneficial": 2495,
+      "harmful": 353,
+      "accepted_harmful": 293,
+      "coverage": 0.7866101254175585,
+      "false_rejection": 0.18489699125537276,
+      "harmful_leakage": 0.830028328611898
+    },
+    "block_to_codeword": {
+      "block_rejected": 30000,
+      "readmitted": 8662,
+      "newly_rejected": 12
+    },
     "gain_block_seeds": [
       3.7445652173913038,
       1.0,
@@ -505,6 +669,17 @@
     "risk_coverage": [
       {
         "tau_g": 0.3,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99986,
+          "beneficial": 13496,
+          "rejected_beneficial": 2,
+          "harmful": 353,
+          "accepted_harmful": 353,
+          "coverage": 0.99986,
+          "false_rejection": 0.00014819205690574984,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.99986,
         "false_rejection": 0.00017921146953405018,
         "harmful_leakage": 1.0,
@@ -514,6 +689,17 @@
       },
       {
         "tau_g": 0.4,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99986,
+          "beneficial": 13496,
+          "rejected_beneficial": 2,
+          "harmful": 353,
+          "accepted_harmful": 353,
+          "coverage": 0.99986,
+          "false_rejection": 0.00014819205690574984,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.99986,
         "false_rejection": 0.00017921146953405018,
         "harmful_leakage": 1.0,
@@ -523,6 +709,17 @@
       },
       {
         "tau_g": 0.5,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99986,
+          "beneficial": 13496,
+          "rejected_beneficial": 2,
+          "harmful": 353,
+          "accepted_harmful": 353,
+          "coverage": 0.99986,
+          "false_rejection": 0.00014819205690574984,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.99986,
         "false_rejection": 0.00017921146953405018,
         "harmful_leakage": 1.0,
@@ -532,6 +729,17 @@
       },
       {
         "tau_g": 0.55,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99824,
+          "beneficial": 13496,
+          "rejected_beneficial": 6,
+          "harmful": 353,
+          "accepted_harmful": 353,
+          "coverage": 0.99824,
+          "false_rejection": 0.00044457617071724955,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.99824,
         "false_rejection": 0.0007767599409685072,
         "harmful_leakage": 1.0,
@@ -541,6 +749,17 @@
       },
       {
         "tau_g": 0.6,
+        "pooled": {
+          "total": 100000,
+          "accepted": 78650,
+          "beneficial": 13496,
+          "rejected_beneficial": 2497,
+          "harmful": 353,
+          "accepted_harmful": 293,
+          "coverage": 0.7865,
+          "false_rejection": 0.1850177830468287,
+          "harmful_leakage": 0.830028328611898
+        },
         "coverage": 0.7865,
         "false_rejection": 0.20520369033879046,
         "harmful_leakage": 0.7922149122807017,
@@ -550,6 +769,17 @@
       },
       {
         "tau_g": 0.65,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69992,
+          "beneficial": 13496,
+          "rejected_beneficial": 3708,
+          "harmful": 353,
+          "accepted_harmful": 261,
+          "coverage": 0.69992,
+          "false_rejection": 0.27474807350326025,
+          "harmful_leakage": 0.7393767705382436
+        },
         "coverage": 0.69992,
         "false_rejection": 0.3001124557953017,
         "harmful_leakage": 0.7,
@@ -559,6 +789,17 @@
       },
       {
         "tau_g": 0.7,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69988,
+          "beneficial": 13496,
+          "rejected_beneficial": 3709,
+          "harmful": 353,
+          "accepted_harmful": 261,
+          "coverage": 0.69988,
+          "false_rejection": 0.2748221695317131,
+          "harmful_leakage": 0.7393767705382436
+        },
         "coverage": 0.6998800000000001,
         "false_rejection": 0.300179211469534,
         "harmful_leakage": 0.7,
@@ -568,6 +809,17 @@
       },
       {
         "tau_g": 0.8,
+        "pooled": {
+          "total": 100000,
+          "accepted": 63508,
+          "beneficial": 13496,
+          "rejected_beneficial": 5032,
+          "harmful": 353,
+          "accepted_harmful": 216,
+          "coverage": 0.63508,
+          "false_rejection": 0.37285121517486663,
+          "harmful_leakage": 0.6118980169971672
+        },
         "coverage": 0.63508,
         "false_rejection": 0.35999758068308163,
         "harmful_leakage": 0.6472030651340996,
@@ -577,6 +829,17 @@
       },
       {
         "tau_g": 0.9,
+        "pooled": {
+          "total": 100000,
+          "accepted": 49994,
+          "beneficial": 13496,
+          "rejected_beneficial": 7186,
+          "harmful": 353,
+          "accepted_harmful": 129,
+          "coverage": 0.49994,
+          "false_rejection": 0.5324540604623592,
+          "harmful_leakage": 0.3654390934844193
+        },
         "coverage": 0.49994,
         "false_rejection": 0.5,
         "harmful_leakage": 0.5,
@@ -586,6 +849,17 @@
       },
       {
         "tau_g": 0.95,
+        "pooled": {
+          "total": 100000,
+          "accepted": 39994,
+          "beneficial": 13496,
+          "rejected_beneficial": 8522,
+          "harmful": 353,
+          "accepted_harmful": 121,
+          "coverage": 0.39994,
+          "false_rejection": 0.6314463544754001,
+          "harmful_leakage": 0.34277620396600567
+        },
         "coverage": 0.39994,
         "false_rejection": 0.6,
         "harmful_leakage": 0.4,
@@ -716,6 +990,33 @@
     "n_within_1lsb_total": 0,
     "n_codewords_total": 100000,
     "n_seeds": 10,
+    "pooled": {
+      "total": 100000,
+      "accepted": 70125,
+      "beneficial": 10429,
+      "rejected_beneficial": 3376,
+      "harmful": 375,
+      "accepted_harmful": 268,
+      "coverage": 0.70125,
+      "false_rejection": 0.3237127241346246,
+      "harmful_leakage": 0.7146666666666667
+    },
+    "pooled_in_drift_band": {
+      "total": 99810,
+      "accepted": 70125,
+      "beneficial": 10429,
+      "rejected_beneficial": 3376,
+      "harmful": 375,
+      "accepted_harmful": 268,
+      "coverage": 0.7025849113315299,
+      "false_rejection": 0.3237127241346246,
+      "harmful_leakage": 0.7146666666666667
+    },
+    "block_to_codeword": {
+      "block_rejected": 30000,
+      "readmitted": 125,
+      "newly_rejected": 0
+    },
     "gain_block_seeds": [
       4.223728813559322,
       1.0,
@@ -803,6 +1104,17 @@
     "risk_coverage": [
       {
         "tau_g": 0.3,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99810,
+          "beneficial": 10429,
+          "rejected_beneficial": 0,
+          "harmful": 375,
+          "accepted_harmful": 375,
+          "coverage": 0.9981,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.9981,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -812,6 +1124,17 @@
       },
       {
         "tau_g": 0.4,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99810,
+          "beneficial": 10429,
+          "rejected_beneficial": 0,
+          "harmful": 375,
+          "accepted_harmful": 375,
+          "coverage": 0.9981,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 0.9981,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -821,6 +1144,17 @@
       },
       {
         "tau_g": 0.5,
+        "pooled": {
+          "total": 100000,
+          "accepted": 99737,
+          "beneficial": 10429,
+          "rejected_beneficial": 1,
+          "harmful": 375,
+          "accepted_harmful": 374,
+          "coverage": 0.99737,
+          "false_rejection": 9.588647041902388e-05,
+          "harmful_leakage": 0.9973333333333333
+        },
         "coverage": 0.99737,
         "false_rejection": 0.00016420361247947455,
         "harmful_leakage": 0.998876404494382,
@@ -830,6 +1164,17 @@
       },
       {
         "tau_g": 0.55,
+        "pooled": {
+          "total": 100000,
+          "accepted": 85114,
+          "beneficial": 10429,
+          "rejected_beneficial": 1175,
+          "harmful": 375,
+          "accepted_harmful": 330,
+          "coverage": 0.85114,
+          "false_rejection": 0.11266660274235306,
+          "harmful_leakage": 0.88
+        },
         "coverage": 0.85114,
         "false_rejection": 0.12189866693477446,
         "harmful_leakage": 0.822378277153558,
@@ -839,6 +1184,17 @@
       },
       {
         "tau_g": 0.6,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70125,
+          "beneficial": 10429,
+          "rejected_beneficial": 3376,
+          "harmful": 375,
+          "accepted_harmful": 268,
+          "coverage": 0.70125,
+          "false_rejection": 0.3237127241346246,
+          "harmful_leakage": 0.7146666666666667
+        },
         "coverage": 0.70125,
         "false_rejection": 0.29850746268656714,
         "harmful_leakage": 0.701123595505618,
@@ -848,6 +1204,17 @@
       },
       {
         "tau_g": 0.65,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70000,
+          "beneficial": 10429,
+          "rejected_beneficial": 3410,
+          "harmful": 375,
+          "accepted_harmful": 267,
+          "coverage": 0.7,
+          "false_rejection": 0.32697286412887144,
+          "harmful_leakage": 0.712
+        },
         "coverage": 0.7,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -857,6 +1224,17 @@
       },
       {
         "tau_g": 0.7,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70000,
+          "beneficial": 10429,
+          "rejected_beneficial": 3410,
+          "harmful": 375,
+          "accepted_harmful": 267,
+          "coverage": 0.7,
+          "false_rejection": 0.32697286412887144,
+          "harmful_leakage": 0.712
+        },
         "coverage": 0.7,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -866,6 +1244,17 @@
       },
       {
         "tau_g": 0.8,
+        "pooled": {
+          "total": 100000,
+          "accepted": 58890,
+          "beneficial": 10429,
+          "rejected_beneficial": 4622,
+          "harmful": 375,
+          "accepted_harmful": 232,
+          "coverage": 0.5889,
+          "false_rejection": 0.44318726627672833,
+          "harmful_leakage": 0.6186666666666667
+        },
         "coverage": 0.5889,
         "false_rejection": 0.40878018486031215,
         "harmful_leakage": 0.5869375907111756,
@@ -875,6 +1264,17 @@
       },
       {
         "tau_g": 0.9,
+        "pooled": {
+          "total": 100000,
+          "accepted": 50000,
+          "beneficial": 10429,
+          "rejected_beneficial": 5518,
+          "harmful": 375,
+          "accepted_harmful": 188,
+          "coverage": 0.5,
+          "false_rejection": 0.5291015437721738,
+          "harmful_leakage": 0.5013333333333333
+        },
         "coverage": 0.5,
         "false_rejection": 0.5,
         "harmful_leakage": 0.5,
@@ -884,6 +1284,17 @@
       },
       {
         "tau_g": 0.95,
+        "pooled": {
+          "total": 100000,
+          "accepted": 40003,
+          "beneficial": 10429,
+          "rejected_beneficial": 5950,
+          "harmful": 375,
+          "accepted_harmful": 183,
+          "coverage": 0.40003,
+          "false_rejection": 0.570524498993192,
+          "harmful_leakage": 0.488
+        },
         "coverage": 0.40003,
         "false_rejection": 0.6,
         "harmful_leakage": 0.4,
@@ -1014,6 +1425,33 @@
     "n_within_1lsb_total": 0,
     "n_codewords_total": 100000,
     "n_seeds": 10,
+    "pooled": {
+      "total": 100000,
+      "accepted": 70000,
+      "beneficial": 16352,
+      "rejected_beneficial": 4756,
+      "harmful": 728,
+      "accepted_harmful": 496,
+      "coverage": 0.7,
+      "false_rejection": 0.2908512720156556,
+      "harmful_leakage": 0.6813186813186813
+    },
+    "pooled_in_drift_band": {
+      "total": 100000,
+      "accepted": 70000,
+      "beneficial": 16352,
+      "rejected_beneficial": 4756,
+      "harmful": 728,
+      "accepted_harmful": 496,
+      "coverage": 0.7,
+      "false_rejection": 0.2908512720156556,
+      "harmful_leakage": 0.6813186813186813
+    },
+    "block_to_codeword": {
+      "block_rejected": 30000,
+      "readmitted": 0,
+      "newly_rejected": 0
+    },
     "gain_block_seeds": [
       2.6582733812949644,
       1.0,
@@ -1101,6 +1539,17 @@
     "risk_coverage": [
       {
         "tau_g": 0.3,
+        "pooled": {
+          "total": 100000,
+          "accepted": 100000,
+          "beneficial": 16352,
+          "rejected_beneficial": 0,
+          "harmful": 728,
+          "accepted_harmful": 728,
+          "coverage": 1.0,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 1.0,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -1110,6 +1559,17 @@
       },
       {
         "tau_g": 0.4,
+        "pooled": {
+          "total": 100000,
+          "accepted": 100000,
+          "beneficial": 16352,
+          "rejected_beneficial": 0,
+          "harmful": 728,
+          "accepted_harmful": 728,
+          "coverage": 1.0,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 1.0,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -1119,6 +1579,17 @@
       },
       {
         "tau_g": 0.5,
+        "pooled": {
+          "total": 100000,
+          "accepted": 92165,
+          "beneficial": 16352,
+          "rejected_beneficial": 1007,
+          "harmful": 728,
+          "accepted_harmful": 678,
+          "coverage": 0.92165,
+          "false_rejection": 0.06158268101761252,
+          "harmful_leakage": 0.9313186813186813
+        },
         "coverage": 0.92165,
         "false_rejection": 0.06365804679201635,
         "harmful_leakage": 0.9349689119431418,
@@ -1128,6 +1599,17 @@
       },
       {
         "tau_g": 0.55,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70890,
+          "beneficial": 16352,
+          "rejected_beneficial": 4583,
+          "harmful": 728,
+          "accepted_harmful": 506,
+          "coverage": 0.7089,
+          "false_rejection": 0.28027152641878667,
+          "harmful_leakage": 0.695054945054945
+        },
         "coverage": 0.7089,
         "false_rejection": 0.28913768679924684,
         "harmful_leakage": 0.7145922865429176,
@@ -1137,6 +1619,17 @@
       },
       {
         "tau_g": 0.6,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70000,
+          "beneficial": 16352,
+          "rejected_beneficial": 4756,
+          "harmful": 728,
+          "accepted_harmful": 496,
+          "coverage": 0.7,
+          "false_rejection": 0.2908512720156556,
+          "harmful_leakage": 0.6813186813186813
+        },
         "coverage": 0.7,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -1146,6 +1639,17 @@
       },
       {
         "tau_g": 0.65,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70000,
+          "beneficial": 16352,
+          "rejected_beneficial": 4756,
+          "harmful": 728,
+          "accepted_harmful": 496,
+          "coverage": 0.7,
+          "false_rejection": 0.2908512720156556,
+          "harmful_leakage": 0.6813186813186813
+        },
         "coverage": 0.7,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -1155,6 +1659,17 @@
       },
       {
         "tau_g": 0.7,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69969,
+          "beneficial": 16352,
+          "rejected_beneficial": 4757,
+          "harmful": 728,
+          "accepted_harmful": 496,
+          "coverage": 0.69969,
+          "false_rejection": 0.2909124266144814,
+          "harmful_leakage": 0.6813186813186813
+        },
         "coverage": 0.69969,
         "false_rejection": 0.300076103500761,
         "harmful_leakage": 0.7,
@@ -1164,6 +1679,17 @@
       },
       {
         "tau_g": 0.8,
+        "pooled": {
+          "total": 100000,
+          "accepted": 56596,
+          "beneficial": 16352,
+          "rejected_beneficial": 6717,
+          "harmful": 728,
+          "accepted_harmful": 453,
+          "coverage": 0.56596,
+          "false_rejection": 0.41077544031311153,
+          "harmful_leakage": 0.6222527472527473
+        },
         "coverage": 0.56596,
         "false_rejection": 0.4310518851356277,
         "harmful_leakage": 0.5746031746031746,
@@ -1173,6 +1699,17 @@
       },
       {
         "tau_g": 0.9,
+        "pooled": {
+          "total": 100000,
+          "accepted": 50000,
+          "beneficial": 16352,
+          "rejected_beneficial": 8137,
+          "harmful": 728,
+          "accepted_harmful": 359,
+          "coverage": 0.5,
+          "false_rejection": 0.4976149706457926,
+          "harmful_leakage": 0.49313186813186816
+        },
         "coverage": 0.5,
         "false_rejection": 0.5,
         "harmful_leakage": 0.5,
@@ -1182,6 +1719,17 @@
       },
       {
         "tau_g": 0.95,
+        "pooled": {
+          "total": 100000,
+          "accepted": 40381,
+          "beneficial": 16352,
+          "rejected_beneficial": 10199,
+          "harmful": 728,
+          "accepted_harmful": 295,
+          "coverage": 0.40381,
+          "false_rejection": 0.6237157534246576,
+          "harmful_leakage": 0.4052197802197802
+        },
         "coverage": 0.40381,
         "false_rejection": 0.5960857409133271,
         "harmful_leakage": 0.4044776119402985,
@@ -1312,6 +1860,33 @@
     "n_within_1lsb_total": 0,
     "n_codewords_total": 100000,
     "n_seeds": 10,
+    "pooled": {
+      "total": 100000,
+      "accepted": 70000,
+      "beneficial": 13867,
+      "rejected_beneficial": 2266,
+      "harmful": 543,
+      "accepted_harmful": 511,
+      "coverage": 0.7,
+      "false_rejection": 0.1634095334246773,
+      "harmful_leakage": 0.9410681399631676
+    },
+    "pooled_in_drift_band": {
+      "total": 100000,
+      "accepted": 70000,
+      "beneficial": 13867,
+      "rejected_beneficial": 2266,
+      "harmful": 543,
+      "accepted_harmful": 511,
+      "coverage": 0.7,
+      "false_rejection": 0.1634095334246773,
+      "harmful_leakage": 0.9410681399631676
+    },
+    "block_to_codeword": {
+      "block_rejected": 30000,
+      "readmitted": 0,
+      "newly_rejected": 0
+    },
     "gain_block_seeds": [
       1.9400110071546506,
       1.0,
@@ -1399,6 +1974,17 @@
     "risk_coverage": [
       {
         "tau_g": 0.3,
+        "pooled": {
+          "total": 100000,
+          "accepted": 100000,
+          "beneficial": 13867,
+          "rejected_beneficial": 0,
+          "harmful": 543,
+          "accepted_harmful": 543,
+          "coverage": 1.0,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 1.0,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -1408,6 +1994,17 @@
       },
       {
         "tau_g": 0.4,
+        "pooled": {
+          "total": 100000,
+          "accepted": 100000,
+          "beneficial": 13867,
+          "rejected_beneficial": 0,
+          "harmful": 543,
+          "accepted_harmful": 543,
+          "coverage": 1.0,
+          "false_rejection": 0.0,
+          "harmful_leakage": 1.0
+        },
         "coverage": 1.0,
         "false_rejection": 0.0,
         "harmful_leakage": 1.0,
@@ -1417,6 +2014,17 @@
       },
       {
         "tau_g": 0.5,
+        "pooled": {
+          "total": 100000,
+          "accepted": 76076,
+          "beneficial": 13867,
+          "rejected_beneficial": 1672,
+          "harmful": 543,
+          "accepted_harmful": 523,
+          "coverage": 0.76076,
+          "false_rejection": 0.12057402466286868,
+          "harmful_leakage": 0.9631675874769797
+        },
         "coverage": 0.76076,
         "false_rejection": 0.2217628027570821,
         "harmful_leakage": 0.8244360902255639,
@@ -1426,6 +2034,17 @@
       },
       {
         "tau_g": 0.55,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70014,
+          "beneficial": 13867,
+          "rejected_beneficial": 2264,
+          "harmful": 543,
+          "accepted_harmful": 511,
+          "coverage": 0.70014,
+          "false_rejection": 0.16326530612244897,
+          "harmful_leakage": 0.9410681399631676
+        },
         "coverage": 0.70014,
         "false_rejection": 0.29973666210670313,
         "harmful_leakage": 0.7,
@@ -1435,6 +2054,17 @@
       },
       {
         "tau_g": 0.6,
+        "pooled": {
+          "total": 100000,
+          "accepted": 70000,
+          "beneficial": 13867,
+          "rejected_beneficial": 2266,
+          "harmful": 543,
+          "accepted_harmful": 511,
+          "coverage": 0.7,
+          "false_rejection": 0.1634095334246773,
+          "harmful_leakage": 0.9410681399631676
+        },
         "coverage": 0.7,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -1444,6 +2074,17 @@
       },
       {
         "tau_g": 0.65,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69999,
+          "beneficial": 13867,
+          "rejected_beneficial": 2266,
+          "harmful": 543,
+          "accepted_harmful": 511,
+          "coverage": 0.69999,
+          "false_rejection": 0.1634095334246773,
+          "harmful_leakage": 0.9410681399631676
+        },
         "coverage": 0.69999,
         "false_rejection": 0.3,
         "harmful_leakage": 0.7,
@@ -1453,6 +2094,17 @@
       },
       {
         "tau_g": 0.7,
+        "pooled": {
+          "total": 100000,
+          "accepted": 69502,
+          "beneficial": 13867,
+          "rejected_beneficial": 2288,
+          "harmful": 543,
+          "accepted_harmful": 511,
+          "coverage": 0.69502,
+          "false_rejection": 0.16499603374918873,
+          "harmful_leakage": 0.9410681399631676
+        },
         "coverage": 0.69502,
         "false_rejection": 0.30369747899159666,
         "harmful_leakage": 0.7,
@@ -1462,6 +2114,17 @@
       },
       {
         "tau_g": 0.8,
+        "pooled": {
+          "total": 100000,
+          "accepted": 54945,
+          "beneficial": 13867,
+          "rejected_beneficial": 3705,
+          "harmful": 543,
+          "accepted_harmful": 462,
+          "coverage": 0.54945,
+          "false_rejection": 0.26718107737794766,
+          "harmful_leakage": 0.850828729281768
+        },
         "coverage": 0.54945,
         "false_rejection": 0.4492415402567095,
         "harmful_leakage": 0.5445945945945946,
@@ -1471,6 +2134,17 @@
       },
       {
         "tau_g": 0.9,
+        "pooled": {
+          "total": 100000,
+          "accepted": 50000,
+          "beneficial": 13867,
+          "rejected_beneficial": 4575,
+          "harmful": 543,
+          "accepted_harmful": 429,
+          "coverage": 0.5,
+          "false_rejection": 0.3299199538472633,
+          "harmful_leakage": 0.7900552486187845
+        },
         "coverage": 0.5,
         "false_rejection": 0.5,
         "harmful_leakage": 0.5,
@@ -1480,6 +2154,17 @@
       },
       {
         "tau_g": 0.95,
+        "pooled": {
+          "total": 100000,
+          "accepted": 43069,
+          "beneficial": 13867,
+          "rejected_beneficial": 5560,
+          "harmful": 543,
+          "accepted_harmful": 411,
+          "coverage": 0.43069,
+          "false_rejection": 0.40095190019470683,
+          "harmful_leakage": 0.7569060773480663
+        },
         "coverage": 0.43069,
         "false_rejection": 0.5668703326544468,
         "harmful_leakage": 0.4357142857142857,

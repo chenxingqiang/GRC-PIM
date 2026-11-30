@@ -45,6 +45,8 @@ Older and smaller runs carry a subset of these fields. The manuscript reports BE
 |---------|-------|
 | 1024-symbol sweep, deployed thresholds | `revision_n100k/recal/E2_1024_s{1..10}_n100k_td011.json` |
 | 256-symbol sweep, deployed thresholds | `revision_n100k/recal/E2_256_s{1..10}_n100k_td005.json` |
+| Paired precision / prior-interface diagnostic (K=1024, seed 1, first E2 block, software BP; **not** ECC_TOP BER) | `revision_n100k/percodeword/paired_precision_diagnostic.json`, `pim_predecoder/scripts/paired_precision_diagnostic.py` |
+| Same comparison on the first block of every published E2 stream (10 seeds × 5 p_bit × 2 scales), legacy V1 prototype (`int8_*`) and the released V2 fixed-point datapath (`v2_*`) against floating point | `revision_n100k/percodeword/precision_sweep/pps_{1024,256}_s{1..10}.json`, `summary.json`; `scripts/paired_precision_sweep.py`, `scripts/paired_precision_summary.py` |
 | Per-codeword gate evaluation on the first 10,000 codewords of each published E2 stream (10 seeds × 5 p_bit, both scales); each decoded codeword carries B′, ungated, per-codeword-gated and single-read (cycle 0, T=1) error counts on the same reads | `revision_n100k/percodeword/pc_{1024,256}_s{1..10}.npz` + `.json`, `summary.json`, `summary_{1024,256}.json` |
 | Synthesis at the deployed codeword sizes | `pim_predecoder/rtl/synth_scale/synth_n{8,32,128,288,1088}.json` |
 

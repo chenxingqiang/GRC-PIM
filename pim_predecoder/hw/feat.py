@@ -1,7 +1,11 @@
-"""Quantize GEMV feature vectors for GRC_PIM_TOP FEAT_IN[103:0] bus.
+"""INT8 feature contract for the GRC_PIM_TOP FEAT_IN[103:0] bus.
 
-Feature extraction (13-D per symbol) runs on CPU / digital front-end; this module
-defines the fixed-point contract between software and RTL. See FEATURE_OFFLOAD.md.
+Feature extraction (13-D per symbol) runs on CPU / digital front-end. The
+production contract is ``fixed_point.quantise_features`` (V2: the LLR
+features use divisor 2.5 so that the +-2.1 range of llr/20 fills the int8
+range). The constants below are the superseded V1 contract (LLR divisor 20,
+which left those three features with 13 levels); they are kept only for the
+legacy diagnostics in ``scripts/paired_precision_*``. See FEATURE_OFFLOAD.md.
 """
 from __future__ import annotations
 
@@ -32,8 +36,14 @@ FEAT_OFFSETS = np.array([
 ], dtype=np.float32)
 
 
+def float_feat_to_int8_v2(feat_f32: np.ndarray) -> np.ndarray:
+    """Production (V2) feature quantiser; see fixed_point.quantise_features."""
+    from pim_predecoder.hw.fixed_point import quantise_features
+    return quantise_features(np.asarray(feat_f32))
+
+
 def float_feat_to_int8(feat_f32: np.ndarray) -> np.ndarray:
-    """Map one symbol's float feature row to signed INT8 for FEAT_IN."""
+    """Legacy V1 quantiser (kept for the superseded-prototype diagnostics)."""
     x = (feat_f32.astype(np.float32) + FEAT_OFFSETS) / FEAT_DIVISORS
     return np.clip(np.round(x * 127.0), -128, 127).astype(np.int8)
 

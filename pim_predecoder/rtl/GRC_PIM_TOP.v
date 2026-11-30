@@ -6,6 +6,8 @@ module GRC_PIM_TOP #(
     parameter CYC_IDX_W = 4,
     parameter ADC_BIT = 3,
     parameter LLR_BIT = 3,
+    parameter LANE_BIT = 10,     // per-read lane: -2 * PENALTY fits
+    parameter ACC_BIT = 12,      // N_CYCLES (<= 4) lanes summed
     parameter FIELD = 3,
     parameter FEAT_NUM = 13,
     parameter HIDDEN = 24,
@@ -17,6 +19,7 @@ module GRC_PIM_TOP #(
     input  wire                           CLK,
     input  wire                           RST,
     input  wire                           CIM_E,
+    input  wire [7:0]                     PENALTY,
     input  wire                           CE,
     input  wire [ADC_BIT - 1:0]           ADC_IN,
     input  wire [SYM_IDX_W - 1:0]         SYM_IDX,
@@ -26,8 +29,8 @@ module GRC_PIM_TOP #(
     input  wire signed [FEAT_NUM * 8 - 1:0] FEAT_IN,
     input  wire                           FEAT_VALID,
     output wire [N_BITS - 1:0]            CUR_BITS_BUS,
-    output wire signed [FIELD * 8 - 1:0]  ACCUM_DBG,
-    output wire signed [FIELD * LLR_BIT - 1:0] CYCLE_LLR_DBG,
+    output wire signed [FIELD * ACC_BIT - 1:0] ACCUM_DBG,
+    output wire signed [FIELD * LANE_BIT - 1:0] CYCLE_LLR_DBG,
     output wire                           USE_GEMV,
     output wire [15:0]                    DRIFT_SCORE_Q16,
     output wire [15:0]                    GATE_MEAN_Q16,
@@ -52,8 +55,8 @@ module GRC_PIM_TOP #(
     reg use_gemv_r;
     reg batch_end_pulse;
 
-    wire [FIELD * LLR_BIT - 1:0] cycle_llr;
-    reg  signed [7:0] accum_mem [0:N_SYMBOLS - 1][0:FIELD - 1];
+    wire signed [FIELD * LANE_BIT - 1:0] cycle_llr;
+    reg  signed [ACC_BIT - 1:0] accum_mem [0:N_SYMBOLS - 1][0:FIELD - 1];
     reg  signed [7:0] anchor_mem [0:N_SYMBOLS - 1][0:FIELD - 1];
     reg  signed [FEAT_NUM * 8 - 1:0] feat_mem [0:N_SYMBOLS - 1];
     reg  signed [7:0] gemv_mem [0:N_SYMBOLS - 1][0:FIELD - 1];
@@ -72,10 +75,14 @@ module GRC_PIM_TOP #(
         end
     endgenerate
 
-    reg signed [FIELD * 8 - 1:0] accum_dbg_r;
+    reg signed [FIELD * ACC_BIT - 1:0] accum_dbg_r;
 
-    GRC_MESSAGE_TRANS #(.INPUT_BIT(ADC_BIT), .LLR_BIT(LLR_BIT), .FIELD(FIELD))
-        LLR_LUT (.INPUT(ADC_IN), .CIM_E(CIM_E), .OUTPUT_LLR(cycle_llr));
+    // Per-read candidate log-likelihoods in 1/ANCHOR_SCALE nat. ADC_IN[1] is
+    // the symbol's first stored bit and ADC_IN[2] its second (the same pair
+    // the drift detector compares); CIM_E is retained on the interface for
+    // the host macro but no longer selects a look-up.
+    LLR_READ_LUT #(.LANE_BIT(LANE_BIT))
+        LLR_LUT (.HI(ADC_IN[1]), .LO(ADC_IN[2]), .PENALTY(PENALTY), .LANES(cycle_llr));
 
     assign CYCLE_LLR_DBG = cycle_llr;
     assign ACCUM_DBG = accum_dbg_r;
@@ -112,19 +119,27 @@ module GRC_PIM_TOP #(
     assign GATE_MEAN_Q16 = gate_mean_r;
     assign USE_GEMV = use_gemv_r;
 
-    function automatic signed [7:0] sext3;
-        input [2:0] v;
+    wire signed [LANE_BIT - 1:0] c0 = cycle_llr[0 * LANE_BIT +: LANE_BIT];
+    wire signed [LANE_BIT - 1:0] c1 = cycle_llr[1 * LANE_BIT +: LANE_BIT];
+    wire signed [LANE_BIT - 1:0] c2 = cycle_llr[2 * LANE_BIT +: LANE_BIT];
+    wire signed [ACC_BIT - 1:0] next_accum0 = (CYC_IDX == 0) ? c0 : accum_mem[SYM_IDX][0] + c0;
+    wire signed [ACC_BIT - 1:0] next_accum1 = (CYC_IDX == 0) ? c1 : accum_mem[SYM_IDX][1] + c1;
+    wire signed [ACC_BIT - 1:0] next_accum2 = (CYC_IDX == 0) ? c2 : accum_mem[SYM_IDX][2] + c2;
+
+    // Max-normalised anchor, saturated to int8: the largest lane becomes 0 and
+    // the others -(distance from it), floored at -128 (-64 nat at
+    // ANCHOR_SCALE = 2). Bit-exact with fixed_point.anchor_int.
+    wire signed [ACC_BIT - 1:0] acc_max01 = (next_accum0 > next_accum1) ? next_accum0 : next_accum1;
+    wire signed [ACC_BIT - 1:0] acc_max = (acc_max01 > next_accum2) ? acc_max01 : next_accum2;
+    function automatic signed [7:0] norm8;
+        input signed [ACC_BIT - 1:0] lane;
+        input signed [ACC_BIT - 1:0] top;
+        reg signed [ACC_BIT:0] d;
         begin
-            sext3 = {{5{v[2]}}, v};
+            d = lane - top;
+            norm8 = (d < -128) ? -8'sd128 : d[7:0];
         end
     endfunction
-
-    wire signed [7:0] c0 = sext3(cycle_llr[2:0]);
-    wire signed [7:0] c1 = sext3(cycle_llr[5:3]);
-    wire signed [7:0] c2 = sext3(cycle_llr[8:6]);
-    wire signed [7:0] next_accum0 = (CYC_IDX == 0) ? c0 : accum_mem[SYM_IDX][0] + c0;
-    wire signed [7:0] next_accum1 = (CYC_IDX == 0) ? c1 : accum_mem[SYM_IDX][1] + c1;
-    wire signed [7:0] next_accum2 = (CYC_IDX == 0) ? c2 : accum_mem[SYM_IDX][2] + c2;
 
     always @(posedge CLK or posedge RST) begin
         if (RST) begin
@@ -161,9 +176,9 @@ module GRC_PIM_TOP #(
                     feat_mem[SYM_IDX] <= FEAT_IN;
 
                 if (CYC_IDX == N_CYCLES - 1) begin
-                    anchor_mem[SYM_IDX][0] <= next_accum0;
-                    anchor_mem[SYM_IDX][1] <= next_accum1;
-                    anchor_mem[SYM_IDX][2] <= next_accum2;
+                    anchor_mem[SYM_IDX][0] <= norm8(next_accum0, acc_max);
+                    anchor_mem[SYM_IDX][1] <= norm8(next_accum1, acc_max);
+                    anchor_mem[SYM_IDX][2] <= norm8(next_accum2, acc_max);
                 end
 
                 if (BATCH_LAST) begin

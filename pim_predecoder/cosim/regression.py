@@ -47,8 +47,8 @@ def _digest_trace(trace) -> str:
     return hashlib.sha256(blob).hexdigest()
 
 
-def run_regression_python(n_symbols: int, n_cycles: int, seed: int) -> dict:
-    cfg = CosimConfig(n_symbols=n_symbols, n_cycles=n_cycles, seed=seed)
+def run_regression_python(n_symbols: int, n_cycles: int, seed: int, realistic: bool = False) -> dict:
+    cfg = CosimConfig(n_symbols=n_symbols, n_cycles=n_cycles, seed=seed, realistic=realistic)
     trace = generate_trace(cfg)
     digest = _digest_trace(trace)
     return {
@@ -62,8 +62,8 @@ def run_regression_python(n_symbols: int, n_cycles: int, seed: int) -> dict:
     }
 
 
-def run_regression_rtl(n_symbols: int, n_cycles: int, seed: int) -> dict:
-    cfg = CosimConfig(n_symbols=n_symbols, n_cycles=n_cycles, seed=seed)
+def run_regression_rtl(n_symbols: int, n_cycles: int, seed: int, realistic: bool = False) -> dict:
+    cfg = CosimConfig(n_symbols=n_symbols, n_cycles=n_cycles, seed=seed, realistic=realistic)
     trace = generate_trace(cfg)
     write_stimulus(trace, COSIM_DIR)
     write_golden(trace, COSIM_DIR)
@@ -103,20 +103,22 @@ def main() -> None:
     ap.add_argument("--n-cycles", type=int, default=4)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--rtl", action="store_true", help="Run iverilog spot-check (use <=32 symbols)")
+    ap.add_argument("--realistic", action="store_true",
+                    help="E2 channel reads and production INT8 features (gate can open)")
     args = ap.parse_args()
 
     if args.rtl:
         if args.n_symbols > 32:
             print("[regression] RTL spot-check: clamping n_symbols 32 (full 1024 is Python-only)")
             args.n_symbols = 32
-        result = run_regression_rtl(args.n_symbols, args.n_cycles, args.seed)
+        result = run_regression_rtl(args.n_symbols, args.n_cycles, args.seed, args.realistic)
         print(json.dumps(result, indent=2))
         if not result.get("pass"):
             raise SystemExit(1)
         print("REGRESSION RTL PASS")
         return
 
-    result = run_regression_python(args.n_symbols, args.n_cycles, args.seed)
+    result = run_regression_python(args.n_symbols, args.n_cycles, args.seed, args.realistic)
     print(json.dumps(result, indent=2))
     print(f"REGRESSION PYTHON PASS digest={result['digest'][:16]}...")
 

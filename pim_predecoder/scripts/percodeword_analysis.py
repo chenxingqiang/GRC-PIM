@@ -7,7 +7,7 @@ with each codeword's Eq. (7) drift score (float and the RTL's Q16 value) and
 mean acceptance score. This script turns them into the quantities a
 per-codeword deployment has to be judged on:
 
-  * deployed BER/SER under the block gate (as published) and under the
+  * deployed BER/SER under the block gate (distinct from the published whole-stream gate) and under the
     per-codeword gate (true decode of the per-codeword-selected LLRs), with
     the agreement between that decode and post-hoc selection between the two
     per-path decodes (they can differ marginally because BP early stopping
@@ -43,6 +43,22 @@ def _rate(x: np.ndarray, denom: int) -> float:
     return float(x.sum()) / denom
 
 
+def risk_counts(use, beneficial, harmful):
+    """Integer event counts; merge across seeds before dividing for pooled risk."""
+    return dict(total=use.size, accepted=int(use.sum()),
+                beneficial=int(beneficial.sum()), rejected_beneficial=int((~use & beneficial).sum()),
+                harmful=int(harmful.sum()), accepted_harmful=int((use & harmful).sum()))
+
+
+def pooled_risk(counts):
+    totals = {k: sum(c[k] for c in counts) for k in counts[0]}
+    def ratio(num, den):
+        return totals[num] / totals[den] if totals[den] else None
+    return dict(**totals, coverage=ratio("accepted", "total"),
+                false_rejection=ratio("rejected_beneficial", "beneficial"),
+                harmful_leakage=ratio("accepted_harmful", "harmful"))
+
+
 def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
                   tau_d: float, tau_max: float, tau_g: float,
                   stream_use: bool | None = None) -> dict:
@@ -60,7 +76,7 @@ def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
     deployed_blk = np.where(blk_use, ug, bp)
 
     # Python float decision vs RTL Q16 decision (same thresholds in Q16).
-    td_q, tm_q = int(tau_d * 65535), int(tau_max * 65535)
+    td_q, tm_q = round(tau_d * 65535), round(tau_max * 65535)
     py_drift_ok = (drift >= tau_d) & (drift <= tau_max)
     rtl_drift_ok = (q16 >= td_q) & (q16 <= tm_q)
     near = (np.abs(q16 - td_q) <= 1) | (np.abs(q16 - tm_q) <= 1)
@@ -71,6 +87,11 @@ def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
     stream_dep_s = np.where(bool(stream_use), ug_s, bp_s) if stream_use is not None else np.where(blk_use, ug_s, bp_s)
     out = dict(
         n_codewords=int(n),
+        counts=risk_counts(cw_use, beneficial, harmful),
+        in_band_counts=risk_counts(cw_use[py_drift_ok], beneficial[py_drift_ok], harmful[py_drift_ok]),
+        block_rejected=int((~blk_use).sum()),
+        readmitted=int((~blk_use & cw_use).sum()),
+        newly_rejected=int((blk_use & ~cw_use).sum()),
         single_read_BER=_rate(t1, tot_bits), single_read_SER=_rate(t1_s, tot_sym),
         stream_gated_BER=_rate(stream_dep, tot_bits), stream_gated_SER=_rate(stream_dep_s, tot_sym),
         Bp_BER=_rate(bp, tot_bits), ungated_BER=_rate(ug, tot_bits),
@@ -107,6 +128,7 @@ def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
         dep = np.where(use, ug, bp)
         curve.append(dict(
             tau_g=tg, coverage=float(use.mean()),
+            counts=risk_counts(use, beneficial, harmful),
             false_rejection=float((~use[beneficial]).mean()) if beneficial.any() else float("nan"),
             harmful_leakage=float(use[harmful].mean()) if harmful.any() else float("nan"),
             deployed_BER=_rate(dep, tot_bits),
@@ -160,6 +182,10 @@ def main(argv=None) -> None:
             a["n_within_1lsb_total"] = sum(r["n_within_1lsb"] for r in rows)
             a["n_codewords_total"] = sum(r["n_codewords"] for r in rows)
             a["n_seeds"] = len(rows)
+            a["pooled"] = pooled_risk([r["counts"] for r in rows])
+            a["pooled_in_drift_band"] = pooled_risk([r["in_band_counts"] for r in rows])
+            a["block_to_codeword"] = {k: sum(r[k] for r in rows) for k in
+                                      ("block_rejected", "readmitted", "newly_rejected")}
             # per-seed gains (B'/deployed), block vs per-codeword
             metric = "BER" if scale == 1024 else "SER"
             a["gain_block_seeds"] = [r[f"Bp_{metric}"] / r[f"block_gated_{metric}"] if r[f"block_gated_{metric}"] > 0 else float("inf") for r in rows]
@@ -175,7 +201,7 @@ def main(argv=None) -> None:
             for i, tg in enumerate(TAU_G_GRID):
                 pts = [r["risk_coverage"][i] for r in rows]
                 rc.append(dict(
-                    tau_g=tg,
+                    tau_g=tg, pooled=pooled_risk([x["counts"] for x in pts]),
                     coverage=stats.mean(x["coverage"] for x in pts),
                     false_rejection=stats.mean(x["false_rejection"] for x in pts if x["false_rejection"] == x["false_rejection"]),
                     harmful_leakage=stats.mean(x["harmful_leakage"] for x in pts if x["harmful_leakage"] == x["harmful_leakage"]),

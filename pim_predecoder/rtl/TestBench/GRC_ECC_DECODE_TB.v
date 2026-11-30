@@ -87,7 +87,7 @@ module GRC_ECC_DECODE_TB #(
         .SYM_IDX_W(SYM_IDX_W), .CYC_IDX_W(CYC_IDX_W),
         .WEIGHT_DIR("pim_predecoder/rtl/Weights")
     ) grc (
-        .CLK(clk), .RST(rst), .CIM_E(cim_e), .CE(ce),
+        .CLK(clk), .RST(rst), .CIM_E(cim_e), .PENALTY(8'd11), .CE(ce),
         .ADC_IN(adc_in), .SYM_IDX(sym_idx), .CYC_IDX(cyc_idx),
         .CYCLE_ROW_LAST(cycle_row_last), .BATCH_LAST(batch_last),
         .FEAT_IN(feat_in), .FEAT_VALID(feat_valid),

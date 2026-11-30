@@ -5,14 +5,14 @@
       "sym": 0,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -22,14 +22,14 @@
       "sym": 1,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -39,14 +39,14 @@
       "sym": 2,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -56,14 +56,14 @@
       "sym": 3,
       "adc": 4,
       "cllr": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "accum": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -73,14 +73,14 @@
       "sym": 4,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -90,14 +90,14 @@
       "sym": 5,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -107,14 +107,14 @@
       "sym": 6,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -124,14 +124,14 @@
       "sym": 7,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "cycle_row_last": true,
       "batch_last": false
@@ -141,14 +141,14 @@
       "sym": 0,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        3,
-        2,
-        2
+        -11,
+        -33,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -158,14 +158,14 @@
       "sym": 1,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        2,
-        2,
-        4
+        -22,
+        -44,
+        0
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -175,14 +175,14 @@
       "sym": 2,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        1,
-        1,
-        2
+        -33,
+        -33,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -192,14 +192,14 @@
       "sym": 3,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        1,
-        2,
-        0
+        -33,
+        -11,
+        -33
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -209,14 +209,14 @@
       "sym": 4,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        0,
-        0,
-        0
+        -44,
+        -22,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -226,14 +226,14 @@
       "sym": 5,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        -22,
+        -22,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -243,14 +243,14 @@
       "sym": 6,
       "adc": 4,
       "cllr": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "accum": [
-        3,
-        3,
-        0
+        -11,
+        -11,
+        -33
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -260,14 +260,14 @@
       "sym": 7,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        -22,
+        -22,
+        -22
       ],
       "cycle_row_last": true,
       "batch_last": false
@@ -277,14 +277,14 @@
       "sym": 0,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        3,
-        2,
-        2
+        -33,
+        -44,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -294,14 +294,14 @@
       "sym": 1,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        3,
-        3,
-        6
+        -33,
+        -66,
+        0
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -311,14 +311,14 @@
       "sym": 2,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        2,
-        2,
-        4
+        -44,
+        -55,
+        -11
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -328,14 +328,14 @@
       "sym": 3,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        3,
-        3,
-        0
+        -33,
+        -22,
+        -44
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -345,14 +345,14 @@
       "sym": 4,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        1,
-        1,
-        2
+        -55,
+        -44,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -362,14 +362,14 @@
       "sym": 5,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        -44,
+        -33,
+        -33
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -379,14 +379,14 @@
       "sym": 6,
       "adc": 2,
       "cllr": [
-        1,
-        1,
-        2
+        -11,
+        -22,
+        0
       ],
       "accum": [
-        4,
-        4,
-        2
+        -22,
+        -33,
+        -33
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -396,14 +396,14 @@
       "sym": 7,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        -44,
+        -33,
+        -33
       ],
       "cycle_row_last": true,
       "batch_last": false
@@ -413,14 +413,14 @@
       "sym": 0,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        5,
-        3,
-        2
+        -33,
+        -55,
+        -33
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -430,14 +430,14 @@
       "sym": 1,
       "adc": 4,
       "cllr": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "accum": [
-        4,
-        5,
-        6
+        -44,
+        -66,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -447,14 +447,14 @@
       "sym": 2,
       "adc": 0,
       "cllr": [
-        2,
-        1,
-        0
+        0,
+        -11,
+        -11
       ],
       "accum": [
-        4,
-        3,
-        4
+        -44,
+        -66,
+        -22
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -464,14 +464,14 @@
       "sym": 3,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        3,
-        3,
-        0
+        -55,
+        -33,
+        -55
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -481,14 +481,14 @@
       "sym": 4,
       "adc": 4,
       "cllr": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "accum": [
-        2,
-        3,
-        2
+        -66,
+        -44,
+        -44
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -498,14 +498,14 @@
       "sym": 5,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        2,
-        1,
-        0
+        -66,
+        -44,
+        -44
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -515,14 +515,14 @@
       "sym": 6,
       "adc": 6,
       "cllr": [
-        0,
-        0,
-        0
+        -22,
+        -11,
+        -11
       ],
       "accum": [
-        4,
-        4,
-        2
+        -44,
+        -44,
+        -44
       ],
       "cycle_row_last": false,
       "batch_last": false
@@ -532,14 +532,14 @@
       "sym": 7,
       "adc": 4,
       "cllr": [
-        1,
-        2,
-        0
+        -11,
+        0,
+        -22
       ],
       "accum": [
-        3,
-        3,
-        0
+        -55,
+        -33,
+        -55
       ],
       "cycle_row_last": true,
       "batch_last": true
@@ -549,159 +549,159 @@
     {
       "sym": 0,
       "anchor": [
-        5,
-        3,
-        2
+        0,
+        -22,
+        0
       ],
       "gemv": [
-        7,
-        31,
-        70
+        -2,
+        -22,
+        1
       ],
-      "gate_q16": 62914,
+      "gate_q16": 53580,
       "llr_out": [
-        5,
-        3,
-        2
+        0,
+        -22,
+        0
       ]
     },
     {
       "sym": 1,
       "anchor": [
-        4,
-        5,
-        6
+        -22,
+        -44,
+        0
       ],
       "gemv": [
-        71,
-        43,
-        -78
+        -23,
+        -44,
+        0
       ],
-      "gate_q16": 19660,
+      "gate_q16": 55833,
       "llr_out": [
-        4,
-        5,
-        6
+        -22,
+        -44,
+        0
       ]
     },
     {
       "sym": 2,
       "anchor": [
-        4,
-        3,
-        4
+        -22,
+        -44,
+        0
       ],
       "gemv": [
-        -81,
-        -48,
-        85
+        -25,
+        -43,
+        3
       ],
-      "gate_q16": 62914,
+      "gate_q16": 59958,
       "llr_out": [
-        4,
-        3,
-        4
+        -22,
+        -44,
+        0
       ]
     },
     {
       "sym": 3,
       "anchor": [
-        3,
-        3,
-        0
+        -22,
+        0,
+        -22
       ],
       "gemv": [
-        -24,
-        -128,
-        -19
+        -22,
+        0,
+        -22
       ],
-      "gate_q16": 62914,
+      "gate_q16": 46254,
       "llr_out": [
-        3,
-        3,
-        0
+        -22,
+        0,
+        -22
       ]
     },
     {
       "sym": 4,
       "anchor": [
-        2,
-        3,
-        2
+        -22,
+        0,
+        0
       ],
       "gemv": [
-        13,
-        -35,
-        -106
-      ],
-      "gate_q16": 62914,
-      "llr_out": [
+        -23,
         2,
-        3,
-        2
+        0
+      ],
+      "gate_q16": 59958,
+      "llr_out": [
+        -22,
+        0,
+        0
       ]
     },
     {
       "sym": 5,
       "anchor": [
-        2,
-        1,
+        -22,
+        0,
         0
       ],
       "gemv": [
-        -105,
-        89,
-        -118
-      ],
-      "gate_q16": 2621,
-      "llr_out": [
+        -24,
         2,
-        1,
+        2
+      ],
+      "gate_q16": 49473,
+      "llr_out": [
+        -22,
+        0,
         0
       ]
     },
     {
       "sym": 6,
       "anchor": [
-        4,
-        4,
-        2
+        0,
+        0,
+        0
       ],
       "gemv": [
-        -122,
-        -116,
-        1
+        1,
+        0,
+        0
       ],
-      "gate_q16": 62914,
+      "gate_q16": 57283,
       "llr_out": [
-        4,
-        4,
-        2
+        0,
+        0,
+        0
       ]
     },
     {
       "sym": 7,
       "anchor": [
-        3,
-        3,
-        0
+        -22,
+        0,
+        -22
       ],
       "gemv": [
-        -24,
-        -23,
-        105
+        -26,
+        3,
+        -19
       ],
-      "gate_q16": 2621,
+      "gate_q16": 58924,
       "llr_out": [
-        3,
-        3,
-        0
+        -22,
+        0,
+        -22
       ]
     }
   ],
   "batch_row": {
     "drift_q16": 38228,
-    "gate_mean_q16": 42434,
+    "gate_mean_q16": 55157,
     "use_gemv": false
   }
 }

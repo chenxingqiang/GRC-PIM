@@ -18,7 +18,7 @@ module GRC_PIM_TOP_TB;
 
     GRC_PIM_TOP #(.N_SYMBOLS(1), .N_BITS(2), .N_CYCLES(2), .WEIGHT_DIR("pim_predecoder/rtl/Weights"))
         DUT (
-            .CLK(clk), .RST(rst), .CIM_E(cim_e), .CE(ce),
+            .CLK(clk), .RST(rst), .CIM_E(cim_e), .PENALTY(8'd11), .CE(ce),
             .ADC_IN(adc_in), .SYM_IDX(4'd0), .CYC_IDX(cycle),
             .CYCLE_ROW_LAST(last_row), .BATCH_LAST(batch_last),
             .FEAT_IN(feat_in), .FEAT_VALID(feat_valid),
@@ -41,8 +41,10 @@ module GRC_PIM_TOP_TB;
         @(negedge clk);
         ce = 0; last_row = 0; batch_last = 0; feat_valid = 0;
         wait (out_valid);
-        // Identical ADC[2:1] across reads: gate closed, output = summed LUTs.
-        if ({drift_q16, use_gemv, out_llr} !== {16'd0, 1'b0, 8'd3, 8'd2, 8'd3})
+        // Reads 010 then 011 share ADC[2:1] = 01 (HI = 1, LO = 0): the drift
+        // score is 0, the gate stays closed and the output is the max-normalised
+        // two-read anchor: lanes (-11, -22, 0) per read -> (-22, -44, 0).
+        if ({drift_q16, use_gemv, out_llr} !== {16'd0, 1'b0, 8'd0, -8'd44, -8'd22})
             $fatal(1, "unexpected gated output: drift=%0d use=%b llr=%h", drift_q16, use_gemv, out_llr);
         $display("TOP smoke: correct B-prime fallback");
         $finish;

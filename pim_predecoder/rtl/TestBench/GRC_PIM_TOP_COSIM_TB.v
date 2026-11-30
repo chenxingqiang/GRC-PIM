@@ -25,6 +25,7 @@ module GRC_PIM_TOP_COSIM_TB #(
     parameter FEAT_W = 13 * 8
 ) ();
     reg clk, rst, ce, cim_e;
+    reg [7:0] penalty;
     reg [2:0] adc_in;
     reg [SYM_IDX_W - 1:0] sym_idx;
     reg [CYC_IDX_W - 1:0] cyc_idx;
@@ -32,8 +33,8 @@ module GRC_PIM_TOP_COSIM_TB #(
     reg signed [FEAT_W - 1:0] feat_in;
 
     wire [N_BITS - 1:0] cur_bits;
-    wire signed [23:0] accum_dbg;
-    wire signed [8:0] cycle_llr_dbg;
+    wire signed [35:0] accum_dbg;
+    wire signed [29:0] cycle_llr_dbg;
     wire use_gemv;
     wire [15:0] drift_q16, gate_mean_q16, out_gate_q16;
     wire signed [23:0] out_llr;
@@ -41,7 +42,7 @@ module GRC_PIM_TOP_COSIM_TB #(
     wire [SYM_IDX_W - 1:0] out_sym_idx;
     wire batch_done;
 
-    integer fd_in, fd_out, n_read, cy_cfg, sym_cfg, total, i;
+    integer fd_in, fd_out, n_read, cy_cfg, sym_cfg, pen_cfg, total, i;
     integer tmp_adc, tmp_row, tmp_batch, tmp_valid;
     integer f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12;
 
@@ -50,7 +51,7 @@ module GRC_PIM_TOP_COSIM_TB #(
         .SYM_IDX_W(SYM_IDX_W), .CYC_IDX_W(CYC_IDX_W),
         .WEIGHT_DIR("pim_predecoder/rtl/Weights")
     ) dut (
-        .CLK(clk), .RST(rst), .CIM_E(cim_e), .CE(ce),
+        .CLK(clk), .RST(rst), .CIM_E(cim_e), .PENALTY(penalty), .CE(ce),
         .ADC_IN(adc_in), .SYM_IDX(sym_idx), .CYC_IDX(cyc_idx),
         .CYCLE_ROW_LAST(cycle_row_last), .BATCH_LAST(batch_last),
         .FEAT_IN(feat_in), .FEAT_VALID(feat_valid),
@@ -84,14 +85,15 @@ module GRC_PIM_TOP_COSIM_TB #(
     endtask
 
     initial begin
-        rst = 1; ce = 0; cim_e = 1; feat_valid = 0; feat_in = 0;
+        rst = 1; ce = 0; cim_e = 1; penalty = 8'd11; feat_valid = 0; feat_in = 0;
         fd_in = $fopen("pim_predecoder/rtl/cosim/stimulus.txt", "r");
         fd_out = $fopen("pim_predecoder/rtl/cosim/rtl.log", "w");
         if (fd_in == 0) begin
             $display("ERROR: cannot open stimulus.txt");
             $finish;
         end
-        n_read = $fscanf(fd_in, "%d %d", sym_cfg, cy_cfg);
+        n_read = $fscanf(fd_in, "%d %d %d", sym_cfg, cy_cfg, pen_cfg);
+        penalty = pen_cfg[7:0];
         total = sym_cfg * cy_cfg;
         #20 rst = 0;
         for (i = 0; i < total; i = i + 1) begin
@@ -109,8 +111,8 @@ module GRC_PIM_TOP_COSIM_TB #(
             #1;
             $fwrite(fd_out, "CYCLE %0d %0d %0d %0d %0d %0d %0d %0d %0d\n",
                     cyc_idx, sym_idx, adc_in,
-                    $signed(cycle_llr_dbg[2:0]), $signed(cycle_llr_dbg[5:3]), $signed(cycle_llr_dbg[8:6]),
-                    $signed(accum_dbg[7:0]), $signed(accum_dbg[15:8]), $signed(accum_dbg[23:16]));
+                    $signed(cycle_llr_dbg[9:0]), $signed(cycle_llr_dbg[19:10]), $signed(cycle_llr_dbg[29:20]),
+                    $signed(accum_dbg[11:0]), $signed(accum_dbg[23:12]), $signed(accum_dbg[35:24]));
             ce = 0;
             cycle_row_last = 0;
             batch_last = 0;

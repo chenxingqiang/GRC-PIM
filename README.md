@@ -18,8 +18,8 @@ PIM readout (T = 4 cycles) → B′ soft-LLR product → gated GEMV residual →
 ```
 
 - **B′** fuses the T reads into a per-symbol log-likelihood vector. It needs no training and is the default path.
-- **GEMV residual calibrator**: a 425-parameter INT8 model (13 features per symbol) that adds a clipped correction to B′.
-- **Gate**: the correction is applied only when the temporal-disagreement (drift) score lies inside a calibrated band, τ_d ≤ d_global ≤ τ_d^max, **and** the mean acceptance score clears its threshold, ḡ ≥ τ_g. Otherwise the output is exactly B′.
+- **GEMV residual calibrator**: a 425-parameter floating-point model (13 features per symbol) that adds a clipped correction to B′.
+- **Gate**: the correction is applied only when the temporal-disagreement (drift) score lies inside a calibrated band, τ_d ≤ d_global ≤ τ_d^max, **and** the mean acceptance score clears its threshold, ḡ ≥ τ_g. Otherwise the algorithm returns floating-point B′. The separate INT8 prototype returns an integer anchor at its output; the downstream ECC mux selects buffer priors when closed.
 
 Deployed thresholds:
 
@@ -43,9 +43,10 @@ Read these with their limits:
 
 - **The gate has an in-distribution cost.** Over the five-point p_bit sweep it admits 46 of 50 seed × operating-point combinations at the 1024-symbol scale and 38 of 50 at the 256-symbol scale. A rejected combination returns B′ (gain exactly 1). Averaged over the sweep, the deployed gain is 1.79 ± 0.20× and 1.85 ± 0.45×; with both gates forced open it is 1.86 ± 0.09× and 2.12 ± 0.08×, and the calibrator improves on B′ at all 100 combinations.
 - **Under mismatch (E5, i.i.d.-trained model on strong drift)** the acceptance gate rejects the correction at every tested point and the output equals B′. Ungated, the mismatched model costs 2.1–4.1% in SER at the 256-symbol scale for p_bit ≥ 10⁻³ and is neutral at the 1024-symbol scale.
-- **The gate decision granularity does not change the outcome.** The published tables take one decision per seed and operating point; the RTL decides per codeword. Replaying the first 10,000 codewords of every published E2 stream with a per-codeword gate (`results/revision_n100k/percodeword/`) gives deployed rates within 1.3% of the block-gated rates at the 1024-symbol scale, and within 0.3% at the 256-symbol scale except at p_bit ≥ 3×10⁻³ (up to ±9%). No codeword in that sample leaves the gated decoder with more than 11 excess bit errors over B′. Within the drift band, P(accept | harmful) equals P(accept): the acceptance score does not separate harmful from beneficial corrections codeword by codeword, so it is an acceptance score, not a confidence.
-- **Four reads cost four reads.** Against the single-read likelihood of the reference decoder on the same reads, B′ alone is worth 1.8–2.1× (1024 BER) and 5.1–10.4× (256 SER); the whole chain is 3.8 ± 0.9× and 24 ± 16× at p_bit = 5×10⁻³, for 4× the readout time and energy.
+- **Codeword risk depends on the denominator.** The headline tables use one floating-point decision per seed and operating point. In the codeword replay at K=256, p_bit=10⁻⁴, seven of ten seeds admit every word: coverage and seed-mean leakage are both 70%, yet 511 of 543 harmful corrections are admitted (94.1% pooled leakage). The score is not a calibrated estimate of individual risk. Supplementary Table S16 reports both estimators.
+- **Four reads cost four reads.** Against the T=1 control on the same software channel and decoder (not the chip’s ADC lookup), B′ alone is worth 1.8–2.1× (1024 BER) and 5.1–10.4× (256 SER); the whole chain is 3.8 ± 0.9× and 24 ± 16× at p_bit = 5×10⁻³, for 4× the readout time and energy.
 - **Simpler fusions fall short.** A per-cycle discount (ρ = 0.9) gains 1.03–1.04×, and a linear head on the same features recovers roughly half of the GEMV gain.
+- **The fixed-point RTL reproduces the floating-point error rates.** The released datapath (`pim_predecoder/hw/fixed_point.py`, `rtl/INT8_GEMV_MLP.v`) keeps int8 LLR lanes in 1/2-nat units, folds the feature divisors into INT8 weights, requantises int32 accumulators, uses 256-entry tanh/sigmoid look-ups and applies the gate-scaled residual. On the first block of every published E2 stream (100 blocks, 200,000 codewords; `results/revision_n100k/percodeword/precision_sweep/`, columns `v2_*`) its pooled bit-error counts are within 0.1 % / 1.1 % (anchor) and 2 % (gated output) of floating point at the 1024- / 256-symbol scales; drift decisions agree on every word and acceptance decisions on 97.9 % / 99.4 %. The RTL is bit-exact with the model (`tests/test_cosim.py`). An earlier INT8 prototype (`rtl/Weights_v1`, `hw/legacy_int8.py`) did not implement the algorithm (its residual was 14–15× the anchor); `scripts/paired_precision_diagnostic.py` and `run_precision_sweep.sh` document both. These are software-decoder results on integer priors, not ECC_TOP BER.
 - **The noise model is phenomenological**: bit-level injection with parameters chosen for order-of-magnitude consistency with published RRAM data, not fitted to devices.
 
 Per-point values are in the result files indexed by [`DATA_MANIFEST.md`](DATA_MANIFEST.md).
@@ -71,7 +72,7 @@ Expected output:
 256 SER: gain 2.17x; gate open 10/10
 ```
 
-The paired single-read reference (Table 4) and the per-codeword gate study (Table 6) read the same way, also from the standard library:
+The paired single-read control (Supplementary Table S18) and the per-codeword gate study (Supplementary Tables S16–S17) read the same way, also from the standard library:
 
 ```bash
 python3 - <<'PY'
@@ -175,7 +176,7 @@ Data: [held-out grid](pim_predecoder/results/revision_n100k/wbp/calib/). For the
 
 Channels are (p_drift, p_row_burst) per cycle: strong (5×10⁻³, 5×10⁻³), weak (5×10⁻⁴, 1×10⁻³), i.i.d. (0, 0).
 
-This figure is a **single-seed diagnostic**: 1024-symbol scale, seed 1, 800 codewords, p_bit = 5×10⁻³, with a diagnostic lower drift threshold of 0.030 rather than the deployed band. Only E2 passes both gates (2.08× at this budget, which must not be compared with the ten-seed 1.79×). In E5 the drift score clears the threshold but the acceptance gate rejects the correction, so GRC-PIM equals B′.
+This figure is a **single-seed diagnostic**: 1024-symbol scale, seed 1, 800 codewords, p_bit = 5×10⁻³, with a diagnostic lower drift threshold of 0.015 rather than the deployed band. Only E2 passes both gates (2.08× at this budget, which must not be compared with the ten-seed 1.79×). In E5 the drift score clears the threshold but the acceptance gate rejects the correction, so GRC-PIM equals B′.
 
 ```bash
 python3 - <<'PY'
@@ -197,11 +198,13 @@ Two design points are reported because the area target (0.05 mm²) and the decod
 
 | Metric | Config A: minimum area | Config B: throughput-matched |
 |--------|------------------------|------------------------------|
-| Datapath | 1 INT8 MAC, sequential | 3-stage pipeline, 280 multipliers as built (199 if time-shared) |
+| Datapath | 1 INT8 MAC, sequential (V2 fixed-point) | 3-stage pipeline, 280 multipliers as built (199 if time-shared) |
 | Cycles per symbol (RTL simulation) | 401 | 2 in steady state |
-| Latency per 1024-symbol codeword at an assumed 200 MHz | 2181 μs (145× the decoder) | 10.9 μs (0.73×) |
-| Area, 28 nm projection | 0.020 mm² | 0.124–0.151 mm² shared; 0.167 mm² as built |
-| Area, 40 nm projection (decoder node) | 0.040 mm², 5.0% of the decoder | 0.253 mm², 31.6% |
+| MLP compute time per K=1024 codeword from core cycles at an assumed 200 MHz | 2181 μs (145× the decoder) | 10.9 μs (0.73×) |
+| Area, 28 nm projection (8-symbol tile) | 0.027 mm² | 0.20–0.23 mm² shared; 0.26 mm² as built |
+| Area, 40 nm projection (8-symbol tile) | 0.054 mm², 6.7% of the decoder | 0.40 mm², 50% |
+
+The serial top at full codeword size projects to 0.75 / 2.77 mm² at 40 nm for N=288 / 1088 (both synthesised). The 10.9 μs figure is derived from the pipelined MLP core's steady-state rate, not the top's end-to-end latency; the external ECC prior mux is not in the synthesis top.
 
 Area is `yosys` cell area against the open Nangate45 library, projected to the target node with an assumed 60% placement utilisation. No place-and-route or timing closure was performed, and 200 MHz is an assumed clock. Power is an analytical estimate for Config A only (about 0.4–0.8 mW active) and is not characterised for Config B. The decoder reference is the 40 nm prototype of Shi et al.
 

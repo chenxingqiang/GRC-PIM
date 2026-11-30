@@ -39,8 +39,8 @@ GATE = {"tau_d_1024": 0.004, "tau_d_256": 0.002,
 
 # Synthesis and simulation inputs for the released hardware comparison.
 SYNTH = {
-    "top_area_um2_ng45": 24798.914,   # yosys, GRC_PIM_TOP flattened
-    "mac_area_um2_ng45": 791.616,     # yosys, one INT8_MAC instance
+    "top_area_um2_ng45": 35232.232,   # yosys, GRC_PIM_TOP flattened (V2 fixed-point datapath)
+    "mac_area_um2_ng45": 1277.598,    # yosys, one INT8_MAC instance (32-bit accumulator)
     "nand2_um2_ng45": 0.798,          # Nangate45 NAND2_X1
     "nand2_um2_28nm": 0.32,           # typical 28 nm foundry NAND2_X1
     "pr_utilisation": 0.60,           # placement utilisation for a small macro

@@ -32,14 +32,17 @@ def test_bits_to_adc_word():
 
 
 def test_int8_to_llr3_saturation():
+    # Default shift 1: 1/2-nat lanes -> 1-nat priors, floor shift, then saturate.
     assert int8_to_llr3(10) == 3
     assert int8_to_llr3(-10) == -4
-    assert int8_to_llr3(2) == 2
+    assert int8_to_llr3(4) == 2 and int8_to_llr3(5) == 2 and int8_to_llr3(-1) == -1
+    assert int8_to_llr3(2, shift=0) == 2 and int8_to_llr3(-10, shift=0) == -4
 
 
 def test_int8_vec_to_ecc9():
-    out = int8_vec_to_ecc9(np.array([1, -2, 3], dtype=np.int8))
+    out = int8_vec_to_ecc9(np.array([2, -4, 6], dtype=np.int8))
     assert out.tolist() == [1, -2, 3]
+    assert int8_vec_to_ecc9(np.array([1, -2, 3], dtype=np.int8), shift=0).tolist() == [1, -2, 3]
 
 
 def test_hw_drift_score_q16():
@@ -83,7 +86,7 @@ def test_compare_llr_frontends(rng):
 
 
 def test_pack_ecc_input_llr():
-    info = np.array([[1, 2, 3]], dtype=np.int8)
+    info = np.array([[2, 4, 6]], dtype=np.int8)
     buf = np.full((4, 3), -1, dtype=np.int32)
     merged = pack_ecc_input_llr(info, buf, info_num=1)
     assert merged[0].tolist() == [1, 2, 3]

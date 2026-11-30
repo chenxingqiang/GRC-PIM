@@ -30,7 +30,7 @@ from pim_predecoder.paths import RTL
 
 
 K1024_DIGEST = (
-    "a420636f930124bdf13ef4b0a43e22cb96f5a4977325aadef4ddae850dec9379"
+    "ddca4e5409bdf7a49abe1d9167f4d14ddfad2550279ef3e92519dd8c715fb19c"
 )
 
 
@@ -145,6 +145,27 @@ def test_cosim_batch_rtl(require_iverilog):
     rtl_log = run_verilog(out_dir, trace.cfg)
     result = compare_logs(out_dir / "golden.json", rtl_log)
     assert result["pass"] is True
+
+
+@pytest.mark.rtl
+def test_cosim_rtl_residual_path_applied(require_iverilog):
+    """E2 reads and production INT8 features: the dual gate opens and the RTL
+    emits the fixed-point residual-corrected LLRs, bit-exact with the golden
+    model (fixed_point.FixedPointParams.forward), on a 32-symbol stream."""
+    trace = generate_trace(CosimConfig(n_symbols=32, n_cycles=4, seed=1, realistic=True))
+    assert trace.batch_row["use_gemv"] is True
+    changed = sum(1 for r in trace.symbol_rows if r["llr_out"] != r["anchor"])
+    assert changed >= 8, "stimulus must exercise the residual on many symbols"
+    out_dir = RTL / "cosim"
+    write_stimulus(trace, out_dir)
+    write_golden(trace, out_dir)
+    rtl_log = run_verilog(out_dir, trace.cfg)
+    result = compare_logs(out_dir / "golden.json", rtl_log)
+    assert result["pass"] is True, result["errors"][:5]
+    # Leave the default 8-symbol stimulus in place for the other benches.
+    base = generate_trace(CosimConfig(n_symbols=8, n_cycles=4, seed=42))
+    write_stimulus(base, out_dir)
+    write_golden(base, out_dir)
 
 
 @pytest.mark.rtl

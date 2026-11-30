@@ -10,13 +10,15 @@ from pathlib import Path
 
 import numpy as np
 
-from pim_predecoder.hw.llr import hw_drift_score_q16, message_llr_int
+from pim_predecoder.hw.llr import hw_drift_score_q16
 from pim_predecoder.hw.simulate import (
+    DEFAULT_PENALTY,
     TAU_D_MAX_Q16,
     TAU_D_Q16,
     TAU_G_Q16,
     GemvMlpHw,
-    _sigmoid_lut_q16,
+    normalise_anchor,
+    read_lanes,
 )
 from pim_predecoder.paths import REPO, RTL
 
@@ -30,6 +32,13 @@ class CosimConfig:
     n_symbols: int = 8
     n_cycles: int = 4
     seed: int = 42
+    penalty: int = DEFAULT_PENALTY
+    # realistic=True draws the reads from the E2 synthetic channel at p_bit and
+    # builds the INT8 features with the production contract (build_gemv_features
+    # + fixed_point.quantise_features), so the gate can open and the residual
+    # path of the RTL is exercised; False keeps the historical random stimulus.
+    realistic: bool = False
+    p_bit: float = 5e-3
 
 
 @dataclass
@@ -50,13 +59,24 @@ def _adc_from_bits(b0: int, b1: int) -> int:
 def generate_trace(cfg: CosimConfig | None = None) -> CosimTrace:
     cfg = cfg or CosimConfig()
     rng = np.random.default_rng(cfg.seed)
-    bits = rng.integers(0, 2, size=(cfg.n_cycles, cfg.n_symbols, 2), dtype=np.int8)
+    if cfg.realistic:
+        from pim_predecoder.core.gemv_calibrator import build_gemv_features
+        from pim_predecoder.core.noise3d import apply_pim_noise_3d
+        from pim_predecoder.hw import fixed_point as fx
+        syms = rng.integers(0, 3, size=(1, cfg.n_symbols))
+        reads = apply_pim_noise_3d(syms, cfg.n_cycles, cfg.p_bit, p_drift=5e-3,
+                                   drift_persist=3, p_row_burst=5e-3, rng=rng)
+        bits = reads.reshape(cfg.n_cycles, cfg.n_symbols, 2).astype(np.int8)
+        feats_f, _ = build_gemv_features(reads, cfg.p_bit)
+        feats = fx.quantise_features(feats_f[0])
+    else:
+        bits = rng.integers(0, 2, size=(cfg.n_cycles, cfg.n_symbols, 2), dtype=np.int8)
+        feats = rng.integers(-32, 33, size=(cfg.n_symbols, 13), dtype=np.int8)
     adc = np.zeros((cfg.n_cycles, cfg.n_symbols), dtype=np.int32)
     for cy in range(cfg.n_cycles):
         for sym in range(cfg.n_symbols):
             b0, b1 = int(bits[cy, sym, 0]), int(bits[cy, sym, 1])
             adc[cy, sym] = _adc_from_bits(b0, b1)
-    feats = rng.integers(-32, 33, size=(cfg.n_symbols, 13), dtype=np.int8)
     trace = CosimTrace(cfg=cfg, adc=adc, bits=bits, feats=feats)
 
     mlp = GemvMlpHw.from_weights_dir()
@@ -65,11 +85,12 @@ def generate_trace(cfg: CosimConfig | None = None) -> CosimTrace:
     gemv_out = np.zeros((cfg.n_symbols, 3), dtype=np.int32)
     sym_gates = np.zeros(cfg.n_symbols, dtype=np.int32)
 
-    # Cycle-major order (matches Verilog TB).
+    # Cycle-major order (matches Verilog TB). ADC_IN[1] carries the symbol's
+    # first stored bit (HI), ADC_IN[2] its second (LO), as in the drift path.
     for cy in range(cfg.n_cycles):
         for sym in range(cfg.n_symbols):
             word = int(adc[cy, sym])
-            cllr = message_llr_int(word, cim_e=True).astype(np.int32)
+            cllr = read_lanes((word >> 1) & 1, (word >> 2) & 1, cfg.penalty)
             if cy == 0:
                 accums[sym] = cllr
             else:
@@ -82,7 +103,7 @@ def generate_trace(cfg: CosimConfig | None = None) -> CosimTrace:
                 "batch_last": cy == cfg.n_cycles - 1 and sym == cfg.n_symbols - 1,
             })
             if cy == cfg.n_cycles - 1:
-                anchors[sym] = accums[sym]
+                anchors[sym] = normalise_anchor(accums[sym])
 
     # Drift over full bit tensor (batch, cyc, 2*n_sym).
     bit_tensor = bits.reshape(1, cfg.n_cycles, cfg.n_symbols * 2)
@@ -90,7 +111,7 @@ def generate_trace(cfg: CosimConfig | None = None) -> CosimTrace:
 
     gate_sum = 0
     for sym in range(cfg.n_symbols):
-        anchor_i8 = np.clip(anchors[sym], -128, 127).astype(np.int8)
+        anchor_i8 = anchors[sym].astype(np.int8)
         llr_out, gate_q16 = mlp.forward(feats[sym], anchor_i8)
         gemv_out[sym] = llr_out.astype(np.int32)
         sym_gates[sym] = gate_q16
@@ -105,7 +126,7 @@ def generate_trace(cfg: CosimConfig | None = None) -> CosimTrace:
     gate_mean = gate_sum // cfg.n_symbols
     # Band-pass drift gate, mirroring GRC_PIM_TOP.v exactly.
     use_gemv = bool(TAU_D_Q16 <= drift_q16 <= TAU_D_MAX_Q16
-                    and gate_mean >= TAU_G_Q16)
+                    and gate_sum >= TAU_G_Q16 * cfg.n_symbols)
     for row in trace.symbol_rows:
         sym = row["sym"]
         row["llr_out"] = (gemv_out[sym] if use_gemv else anchors[sym]).tolist()
@@ -122,7 +143,7 @@ def write_stimulus(trace: CosimTrace, out_dir: Path = COSIM_DIR) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "stimulus.txt"
     lines = [
-        f"{trace.cfg.n_symbols} {trace.cfg.n_cycles}",
+        f"{trace.cfg.n_symbols} {trace.cfg.n_cycles} {trace.cfg.penalty}",
     ]
     for cy in range(trace.cfg.n_cycles):
         for sym in range(trace.cfg.n_symbols):

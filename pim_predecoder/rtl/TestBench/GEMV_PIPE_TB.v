@@ -125,6 +125,7 @@ module GEMV_PIPE_TB;
             $fatal(1, "cannot open pim_predecoder/rtl/cosim/stimulus.txt");
         rc = $fscanf(fd, "%d", dummy);   // N_SYMBOLS
         rc = $fscanf(fd, "%d", dummy);   // N_CYCLES
+        rc = $fscanf(fd, "%d", dummy);   // PENALTY
         for (k = 0; k < NSYM; k = k + 1) begin
             rc = $fscanf(fd, "%d", sym_rd);
             rc = $fscanf(fd, "%d", cyc_rd);

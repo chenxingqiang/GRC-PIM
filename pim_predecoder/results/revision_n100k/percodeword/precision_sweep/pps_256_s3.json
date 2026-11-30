@@ -1,0 +1,414 @@
+{
+ "scale": 256,
+ "seed": 3,
+ "n_symbols": 288,
+ "block_codewords": 2000,
+ "band": [
+  0.002,
+  0.025
+ ],
+ "tau_g": 0.6,
+ "rows": [
+  {
+   "p_bit": 0.005,
+   "float_accept": 1918,
+   "int_accept": 0,
+   "both_accept": 0,
+   "float_only": 1918,
+   "int_only": 0,
+   "float_score_mean": 0.812371208190918,
+   "int_score_mean": 0.3578407522114985,
+   "drift_band_disagreements": 0,
+   "residual_abs_mean_float": 0.5095090270042419,
+   "residual_abs_mean_int": 75.15412268518519,
+   "anchor_abs_mean_float": 18.216341018676758,
+   "anchor_abs_mean_int": 4.383010995370371,
+   "argmax_flip_float": 0.01659722222222222,
+   "argmax_flip_int": 0.7104618055555556,
+   "paths": {
+    "float_anchor": {
+     "bit_errors": 901,
+     "symbol_errors": 900,
+     "BER": 0.0007821180555555555,
+     "SER": 0.0015625,
+     "iterations": 3
+    },
+    "float_hybrid": {
+     "bit_errors": 417,
+     "symbol_errors": 417,
+     "BER": 0.00036197916666666664,
+     "SER": 0.0007239583333333333,
+     "iterations": 3
+    },
+    "int8_anchor": {
+     "bit_errors": 2430,
+     "symbol_errors": 2352,
+     "BER": 0.002109375,
+     "SER": 0.004083333333333333,
+     "iterations": 3
+    },
+    "int8_hybrid": {
+     "bit_errors": 2430,
+     "symbol_errors": 2352,
+     "BER": 0.002109375,
+     "SER": 0.004083333333333333,
+     "iterations": 3
+    },
+    "sat3_anchor": {
+     "bit_errors": 376874,
+     "symbol_errors": 376824,
+     "BER": 0.32714756944444445,
+     "SER": 0.6542083333333333,
+     "iterations": 3
+    },
+    "sat3_hybrid": {
+     "bit_errors": 376874,
+     "symbol_errors": 376824,
+     "BER": 0.32714756944444445,
+     "SER": 0.6542083333333333,
+     "iterations": 3
+    },
+    "v2_anchor": {
+     "bit_errors": 900,
+     "symbol_errors": 899,
+     "BER": 0.00078125,
+     "SER": 0.0015607638888888889,
+     "iterations": 3
+    },
+    "v2_hybrid": {
+     "bit_errors": 404,
+     "symbol_errors": 404,
+     "BER": 0.00035069444444444444,
+     "SER": 0.0007013888888888889,
+     "iterations": 3
+    }
+   },
+   "v2_accept": 1918,
+   "v2_float_disagree": 0,
+   "v2_score_mean": 0.8111414923535346,
+   "v2_residual_abs_mean_nat": 0.5226684027777778,
+   "v2_argmax_flip": 0.01651215277777778
+  },
+  {
+   "p_bit": 0.003,
+   "float_accept": 2000,
+   "int_accept": 0,
+   "both_accept": 0,
+   "float_only": 2000,
+   "int_only": 0,
+   "float_score_mean": 0.7990299851000309,
+   "int_score_mean": 0.35363956635237326,
+   "drift_band_disagreements": 0,
+   "residual_abs_mean_float": 0.43595969676971436,
+   "residual_abs_mean_int": 76.57546990740741,
+   "anchor_abs_mean_float": 20.126279830932617,
+   "anchor_abs_mean_int": 4.390626157407407,
+   "argmax_flip_float": 0.011833333333333333,
+   "argmax_flip_int": 0.6135850694444445,
+   "paths": {
+    "float_anchor": {
+     "bit_errors": 257,
+     "symbol_errors": 254,
+     "BER": 0.00022309027777777778,
+     "SER": 0.0004409722222222222,
+     "iterations": 3
+    },
+    "float_hybrid": {
+     "bit_errors": 129,
+     "symbol_errors": 128,
+     "BER": 0.00011197916666666667,
+     "SER": 0.00022222222222222223,
+     "iterations": 3
+    },
+    "int8_anchor": {
+     "bit_errors": 1357,
+     "symbol_errors": 1270,
+     "BER": 0.001177951388888889,
+     "SER": 0.002204861111111111,
+     "iterations": 3
+    },
+    "int8_hybrid": {
+     "bit_errors": 1357,
+     "symbol_errors": 1270,
+     "BER": 0.001177951388888889,
+     "SER": 0.002204861111111111,
+     "iterations": 3
+    },
+    "sat3_anchor": {
+     "bit_errors": 376599,
+     "symbol_errors": 376558,
+     "BER": 0.32690885416666665,
+     "SER": 0.6537465277777778,
+     "iterations": 3
+    },
+    "sat3_hybrid": {
+     "bit_errors": 376599,
+     "symbol_errors": 376558,
+     "BER": 0.32690885416666665,
+     "SER": 0.6537465277777778,
+     "iterations": 3
+    },
+    "v2_anchor": {
+     "bit_errors": 257,
+     "symbol_errors": 254,
+     "BER": 0.00022309027777777778,
+     "SER": 0.0004409722222222222,
+     "iterations": 3
+    },
+    "v2_hybrid": {
+     "bit_errors": 121,
+     "symbol_errors": 120,
+     "BER": 0.00010503472222222222,
+     "SER": 0.00020833333333333335,
+     "iterations": 3
+    }
+   },
+   "v2_accept": 2000,
+   "v2_float_disagree": 0,
+   "v2_score_mean": 0.7980556658390766,
+   "v2_residual_abs_mean_nat": 0.48658854166666665,
+   "v2_argmax_flip": 0.011741319444444445
+  },
+  {
+   "p_bit": 0.001,
+   "float_accept": 2000,
+   "int_accept": 0,
+   "both_accept": 0,
+   "float_only": 2000,
+   "int_only": 0,
+   "float_score_mean": 0.7725515980124473,
+   "int_score_mean": 0.3479527842946517,
+   "drift_band_disagreements": 0,
+   "residual_abs_mean_float": 0.2859915792942047,
+   "residual_abs_mean_int": 77.78753298611112,
+   "anchor_abs_mean_float": 24.219160079956055,
+   "anchor_abs_mean_int": 4.4146556712962965,
+   "argmax_flip_float": 0.006989583333333334,
+   "argmax_flip_int": 0.6180729166666666,
+   "paths": {
+    "float_anchor": {
+     "bit_errors": 216,
+     "symbol_errors": 216,
+     "BER": 0.0001875,
+     "SER": 0.000375,
+     "iterations": 3
+    },
+    "float_hybrid": {
+     "bit_errors": 107,
+     "symbol_errors": 107,
+     "BER": 9.288194444444444e-05,
+     "SER": 0.00018576388888888888,
+     "iterations": 3
+    },
+    "int8_anchor": {
+     "bit_errors": 1740,
+     "symbol_errors": 1528,
+     "BER": 0.0015104166666666666,
+     "SER": 0.0026527777777777778,
+     "iterations": 3
+    },
+    "int8_hybrid": {
+     "bit_errors": 1740,
+     "symbol_errors": 1528,
+     "BER": 0.0015104166666666666,
+     "SER": 0.0026527777777777778,
+     "iterations": 3
+    },
+    "sat3_anchor": {
+     "bit_errors": 379809,
+     "symbol_errors": 379797,
+     "BER": 0.3296953125,
+     "SER": 0.6593697916666666,
+     "iterations": 3
+    },
+    "sat3_hybrid": {
+     "bit_errors": 379809,
+     "symbol_errors": 379797,
+     "BER": 0.3296953125,
+     "SER": 0.6593697916666666,
+     "iterations": 3
+    },
+    "v2_anchor": {
+     "bit_errors": 219,
+     "symbol_errors": 219,
+     "BER": 0.00019010416666666665,
+     "SER": 0.0003802083333333333,
+     "iterations": 3
+    },
+    "v2_hybrid": {
+     "bit_errors": 105,
+     "symbol_errors": 105,
+     "BER": 9.114583333333334e-05,
+     "SER": 0.00018229166666666667,
+     "iterations": 3
+    }
+   },
+   "v2_accept": 2000,
+   "v2_float_disagree": 0,
+   "v2_score_mean": 0.7709292925535972,
+   "v2_residual_abs_mean_nat": 0.1888515625,
+   "v2_argmax_flip": 5.555555555555556e-05
+  },
+  {
+   "p_bit": 0.0003,
+   "float_accept": 2000,
+   "int_accept": 0,
+   "both_accept": 0,
+   "float_only": 2000,
+   "int_only": 0,
+   "float_score_mean": 0.7502780984640122,
+   "int_score_mean": 0.3595116614955537,
+   "drift_band_disagreements": 0,
+   "residual_abs_mean_float": 0.19400224089622498,
+   "residual_abs_mean_int": 74.29204571759259,
+   "anchor_abs_mean_float": 28.521743774414062,
+   "anchor_abs_mean_int": 4.4174953703703705,
+   "argmax_flip_float": 1.736111111111111e-05,
+   "argmax_flip_int": 0.6853159722222222,
+   "paths": {
+    "float_anchor": {
+     "bit_errors": 2,
+     "symbol_errors": 2,
+     "BER": 1.7361111111111112e-06,
+     "SER": 3.4722222222222224e-06,
+     "iterations": 3
+    },
+    "float_hybrid": {
+     "bit_errors": 0,
+     "symbol_errors": 0,
+     "BER": 0.0,
+     "SER": 0.0,
+     "iterations": 3
+    },
+    "int8_anchor": {
+     "bit_errors": 1867,
+     "symbol_errors": 1581,
+     "BER": 0.0016206597222222221,
+     "SER": 0.0027447916666666666,
+     "iterations": 3
+    },
+    "int8_hybrid": {
+     "bit_errors": 1867,
+     "symbol_errors": 1581,
+     "BER": 0.0016206597222222221,
+     "SER": 0.0027447916666666666,
+     "iterations": 3
+    },
+    "sat3_anchor": {
+     "bit_errors": 381074,
+     "symbol_errors": 381072,
+     "BER": 0.3307934027777778,
+     "SER": 0.6615833333333333,
+     "iterations": 3
+    },
+    "sat3_hybrid": {
+     "bit_errors": 381074,
+     "symbol_errors": 381072,
+     "BER": 0.3307934027777778,
+     "SER": 0.6615833333333333,
+     "iterations": 3
+    },
+    "v2_anchor": {
+     "bit_errors": 1,
+     "symbol_errors": 1,
+     "BER": 8.680555555555556e-07,
+     "SER": 1.7361111111111112e-06,
+     "iterations": 3
+    },
+    "v2_hybrid": {
+     "bit_errors": 0,
+     "symbol_errors": 0,
+     "BER": 0.0,
+     "SER": 0.0,
+     "iterations": 3
+    }
+   },
+   "v2_accept": 2000,
+   "v2_float_disagree": 0,
+   "v2_score_mean": 0.746069211029094,
+   "v2_residual_abs_mean_nat": 0.24845920138888888,
+   "v2_argmax_flip": 1.0416666666666666e-05
+  },
+  {
+   "p_bit": 0.0001,
+   "float_accept": 2000,
+   "int_accept": 0,
+   "both_accept": 0,
+   "float_only": 2000,
+   "int_only": 0,
+   "float_score_mean": 0.7320128028094769,
+   "int_score_mean": 0.3913452848827598,
+   "drift_band_disagreements": 0,
+   "residual_abs_mean_float": 0.2250814139842987,
+   "residual_abs_mean_int": 66.2344369212963,
+   "anchor_abs_mean_float": 32.51251220703125,
+   "anchor_abs_mean_int": 4.426666087962963,
+   "argmax_flip_float": 8.680555555555556e-06,
+   "argmax_flip_int": 0.4465017361111111,
+   "paths": {
+    "float_anchor": {
+     "bit_errors": 4,
+     "symbol_errors": 4,
+     "BER": 3.4722222222222224e-06,
+     "SER": 6.944444444444445e-06,
+     "iterations": 3
+    },
+    "float_hybrid": {
+     "bit_errors": 1,
+     "symbol_errors": 1,
+     "BER": 8.680555555555556e-07,
+     "SER": 1.7361111111111112e-06,
+     "iterations": 3
+    },
+    "int8_anchor": {
+     "bit_errors": 2042,
+     "symbol_errors": 1837,
+     "BER": 0.0017725694444444445,
+     "SER": 0.003189236111111111,
+     "iterations": 3
+    },
+    "int8_hybrid": {
+     "bit_errors": 2042,
+     "symbol_errors": 1837,
+     "BER": 0.0017725694444444445,
+     "SER": 0.003189236111111111,
+     "iterations": 3
+    },
+    "sat3_anchor": {
+     "bit_errors": 380586,
+     "symbol_errors": 380579,
+     "BER": 0.3303697916666667,
+     "SER": 0.6607274305555556,
+     "iterations": 3
+    },
+    "sat3_hybrid": {
+     "bit_errors": 380586,
+     "symbol_errors": 380579,
+     "BER": 0.3303697916666667,
+     "SER": 0.6607274305555556,
+     "iterations": 3
+    },
+    "v2_anchor": {
+     "bit_errors": 2,
+     "symbol_errors": 2,
+     "BER": 1.7361111111111112e-06,
+     "SER": 3.4722222222222224e-06,
+     "iterations": 3
+    },
+    "v2_hybrid": {
+     "bit_errors": 1,
+     "symbol_errors": 1,
+     "BER": 8.680555555555556e-07,
+     "SER": 1.7361111111111112e-06,
+     "iterations": 3
+    }
+   },
+   "v2_accept": 2000,
+   "v2_float_disagree": 0,
+   "v2_score_mean": 0.722190416751439,
+   "v2_residual_abs_mean_nat": 0.2960133101851852,
+   "v2_argmax_flip": 3.4722222222222224e-06
+  }
+ ],
+ "scope": "software BP on float vs integer-model priors; first block of each archived E2 stream; not ECC_TOP or silicon BER"
+}

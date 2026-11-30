@@ -56,6 +56,35 @@ module GRC_MESSAGE_TRANS #(
     end
 endmodule
 
+// Per-read log-likelihood of the three GF(3) candidates from one 2-bit read.
+//
+// Bit-exact with pim_predecoder/hw/fixed_point.anchor_int: each candidate lane
+// receives -dist * PENALTY, where dist is the Hamming distance between the read
+// pair (HI, LO) and the candidate's pair (0,0), (0,1), (1,0), and PENALTY is
+// round(ANCHOR_SCALE * log((1-p)/p)) for the operating point (11 at p = 5e-3,
+// ANCHOR_SCALE = 2). HI is the symbol's first stored bit, LO its second; the
+// illegal read 11 is one unit away from candidates 1 and 2 and two from 0.
+// Four reads are summed in a 12-bit lane, so PENALTY may be up to 255.
+module LLR_READ_LUT #(
+    parameter LANE_BIT = 10
+) (
+    input  wire       HI,
+    input  wire       LO,
+    input  wire [7:0] PENALTY,
+    output wire signed [3 * LANE_BIT - 1:0] LANES
+);
+    wire [1:0] d0 = {1'b0, HI} + {1'b0, LO};
+    wire [1:0] d1 = {1'b0, HI} + {1'b0, ~LO};
+    wire [1:0] d2 = {1'b0, ~HI} + {1'b0, LO};
+    wire [LANE_BIT - 1:0] p0 = {{(LANE_BIT - 2){1'b0}}, d0} * {{(LANE_BIT - 8){1'b0}}, PENALTY};
+    wire [LANE_BIT - 1:0] p1 = {{(LANE_BIT - 2){1'b0}}, d1} * {{(LANE_BIT - 8){1'b0}}, PENALTY};
+    wire [LANE_BIT - 1:0] p2 = {{(LANE_BIT - 2){1'b0}}, d2} * {{(LANE_BIT - 8){1'b0}}, PENALTY};
+    wire signed [LANE_BIT - 1:0] l0 = -$signed(p0);
+    wire signed [LANE_BIT - 1:0] l1 = -$signed(p1);
+    wire signed [LANE_BIT - 1:0] l2 = -$signed(p2);
+    assign LANES = {l2, l1, l0};
+endmodule
+
 // Accumulate T-cycle integer LLRs per symbol (B' product in hardware domain).
 module B_PRIME_ACCUM #(
     parameter FIELD = 3,

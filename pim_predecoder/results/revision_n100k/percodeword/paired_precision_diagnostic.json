@@ -1,0 +1,162 @@
+{
+  "scope": "First E2 model-channel block only; post-decode rates are software BP, not RTL/ECC_TOP BER.",
+  "inputs": {
+    "checkpoint": "pim_predecoder/_cache/gemv_k1024_n1088_r16_17_T4_d5e-03_b5e-03_s600_bs48_h24_seed1.pt",
+    "rom": "pim_predecoder/rtl/Weights",
+    "reference": "pim_predecoder/results/revision_n100k/percodeword/pc_1024_s1.npz",
+    "prefix": "p5e-03/[0:2000]"
+  },
+  "channel": {
+    "seed": 1,
+    "block": 0,
+    "K": 1024,
+    "N": 1088,
+    "codewords": 2000,
+    "reads": 4,
+    "p_indep": 0.005,
+    "p_drift": 0.005,
+    "drift_persist": 3,
+    "p_row_burst": 0.005,
+    "total_bits": 4352000,
+    "total_symbols": 2176000
+  },
+  "policy": {
+    "gate": "per codeword over all 1088 symbols, inclusive thresholds",
+    "float_band": [
+      0.004,
+      0.021
+    ],
+    "float_gate_min": 0.6,
+    "q16_band": [
+      262,
+      1376
+    ],
+    "q16_gate_min": 39321,
+    "float_prior": "B' is the probabilistic four-read soft product; admitted words take the checkpoint's gated, tanh-bounded residual.",
+    "int8": "CIM_E=1, ADC=(second bit << 2)|(first bit << 1); sum 4 MESSAGE_TRANS priors; FEAT_IN via float_feat_to_int8. OUT_LLR on admission is int8(anchor + signed acc[11:4] delta), without float residual scaling; else anchor.",
+    "sat3": "Componentwise sat[-4,3] on raw int8 lanes for ALL symbols; adapter-only, not the mux.",
+    "mux_sensitivity": "Hypothetical BUFFER_LLR=sat3(four-read integer anchor) everywhere. USE_GRC_LLR=USE_GEMV; all admitted info rows written. Only admitted [0:1024] take sat3(OUT_LLR); parity and all rejects use buffer. Not a measured buffer stream.",
+    "bp": "Unit-scale float32 priors, max-normalised after adapter; GF(3) bp_decode, cap 3, syndrome stop across full block; no ECC_BUFFER stream, mux timing or ECC_TOP decode simulated."
+  },
+  "archive_check": {
+    "per_word_mismatches": {
+      "block": 0,
+      "drift": 0,
+      "drift_q16": 0,
+      "cw_use": 0,
+      "bp_sym": 0,
+      "bp_bit": 0,
+      "sel_sym": 0,
+      "sel_bit": 0
+    },
+    "gate_max_abs_diff": 0.0
+  },
+  "gate": {
+    "float_score_mean": 0.9844992076456547,
+    "int_score_mean": 0.6250539253833829,
+    "int_score_units": "mean of GATE_MEAN_Q16 (truncated per word) / 65535",
+    "drift_float_mean": 0.016017386642156864,
+    "drift_q16_mean": 1049.212,
+    "drift_band_disagreements": 0,
+    "float_accept": 1993,
+    "int_accept": 1970,
+    "both_accept": 1970,
+    "both_reject": 7,
+    "float_only": 23,
+    "int_only": 0,
+    "disagree": 23
+  },
+  "software_bp": {
+    "float_anchor": {
+      "bit_errors": 19216,
+      "BER": 0.004415441176470588,
+      "symbol_errors": 18556,
+      "SER": 0.008527573529411765,
+      "iterations": 3
+    },
+    "float_hybrid": {
+      "bit_errors": 9188,
+      "BER": 0.0021112132352941178,
+      "symbol_errors": 8804,
+      "SER": 0.004045955882352941,
+      "iterations": 3
+    },
+    "int8_anchor": {
+      "bit_errors": 33482,
+      "BER": 0.007693474264705883,
+      "symbol_errors": 33199,
+      "SER": 0.015256893382352942,
+      "iterations": 3
+    },
+    "int8_hybrid": {
+      "bit_errors": 1856679,
+      "BER": 0.42662660845588235,
+      "symbol_errors": 1516087,
+      "SER": 0.6967311580882353,
+      "iterations": 3
+    },
+    "sat3_anchor": {
+      "bit_errors": 1429786,
+      "BER": 0.3285353860294118,
+      "symbol_errors": 1429677,
+      "SER": 0.6570206801470588,
+      "iterations": 3
+    },
+    "sat3_hybrid": {
+      "bit_errors": 1960266,
+      "BER": 0.45042876838235296,
+      "symbol_errors": 1662630,
+      "SER": 0.7640762867647058,
+      "iterations": 3
+    },
+    "mux_sensitivity": {
+      "bit_errors": 1955248,
+      "BER": 0.44927573529411763,
+      "symbol_errors": 1660336,
+      "SER": 0.7630220588235294,
+      "iterations": 3
+    }
+  },
+  "pair_disagreement": {
+    "float_anchor_vs_int8_anchor": {
+      "prior_argmax_symbols": 1994,
+      "decoded_symbols": 29635,
+      "decoded_bits": 30184,
+      "decoded_codewords": 2000
+    },
+    "float_hybrid_vs_int8_hybrid": {
+      "prior_argmax_symbols": 1507706,
+      "decoded_symbols": 1516352,
+      "decoded_bits": 1856811,
+      "decoded_codewords": 2000
+    },
+    "int8_hybrid_vs_sat3_hybrid": {
+      "prior_argmax_symbols": 594568,
+      "decoded_symbols": 630241,
+      "decoded_bits": 671871,
+      "decoded_codewords": 2000
+    },
+    "sat3_hybrid_vs_mux_sensitivity": {
+      "prior_argmax_symbols": 6468,
+      "decoded_symbols": 114686,
+      "decoded_bits": 154580,
+      "decoded_codewords": 1970
+    }
+  },
+  "both_accept_prior_argmax": {
+    "disagree_symbols": 1507545,
+    "symbols": 2143360
+  },
+  "adapter_effect": {
+    "anchor": {
+      "clipped_lanes": 4985228,
+      "tied_top_before": 5587,
+      "tied_top_after": 2154569
+    },
+    "hybrid": {
+      "clipped_lanes": 6280758,
+      "tied_top_before": 6294,
+      "tied_top_after": 1168873
+    }
+  }
+}
