@@ -9,8 +9,8 @@ module GRC_PIM_TOP #(
     parameter FIELD = 3,
     parameter FEAT_NUM = 13,
     parameter HIDDEN = 24,
-    parameter TAU_D_Q16 = 16'd721,
-    parameter TAU_D_MAX_Q16 = 16'd2490,
+    parameter TAU_D_Q16 = 16'd262,
+    parameter TAU_D_MAX_Q16 = 16'd1376,
     parameter TAU_G_Q16 = 16'd39321,
     parameter WEIGHT_DIR = "pim_predecoder/rtl/Weights"
 ) (
@@ -41,8 +41,11 @@ module GRC_PIM_TOP #(
     reg [1:0] state;
     reg [SYM_IDX_W - 1:0] mlp_sym;
     reg [SYM_IDX_W - 1:0] emit_sym;
-    reg [15:0] gate_sum;
-    reg [7:0] gate_cnt;
+    // Running sum of the per-symbol acceptance scores (Q16). Sized for the
+    // largest codeword the block is instantiated for: N_SYMBOLS * 65535 must
+    // fit, which 32 bits do up to 65,536 symbols.
+    reg [31:0] gate_sum;
+    reg [SYM_IDX_W:0] gate_cnt;
     reg mlp_start;
     wire mlp_done;
     reg [15:0] gate_mean_r;
@@ -82,7 +85,10 @@ module GRC_PIM_TOP #(
     reg signed [FIELD * 8 - 1:0] mlp_anchor_hold;
     reg mlp_inputs_ready;
 
-    integer gi_mean;
+    // Block-mean acceptance decision without a divider: mean >= TAU_G_Q16 is
+    // exactly sum >= TAU_G_Q16 * N_SYMBOLS for integer Q16 values. The mean
+    // itself is still exposed on GATE_MEAN_Q16 for observability.
+    localparam [47:0] TAU_G_SUM = TAU_G_Q16 * N_SYMBOLS;
     reg [31:0] gate_sum_compute;
 
     task prefetch_mlp_sym;
@@ -184,13 +190,12 @@ module GRC_PIM_TOP #(
                         gate_sum <= gate_sum + sym_gate_q16;
                         gate_cnt <= gate_cnt + 1;
                         if (mlp_sym == N_SYMBOLS - 1) begin
-                            gate_sum_compute = sym_gate_q16;
-                            for (gi_mean = 0; gi_mean < N_SYMBOLS - 1; gi_mean = gi_mean + 1)
-                                gate_sum_compute = gate_sum_compute + sym_gate_mem[gi_mean];
+                            // gate_sum holds symbols 0..N-2; add the last one.
+                            gate_sum_compute = gate_sum + sym_gate_q16;
                             gate_mean_r <= gate_sum_compute / N_SYMBOLS;
                             use_gemv_r = (DRIFT_SCORE_Q16 >= TAU_D_Q16) &&
                                 (DRIFT_SCORE_Q16 <= TAU_D_MAX_Q16) &&
-                                (gate_sum_compute / N_SYMBOLS >= TAU_G_Q16);
+                                ({16'd0, gate_sum_compute} >= TAU_G_SUM);
                             emit_sym <= 0;
                             state <= S_EMIT;
                         end else begin

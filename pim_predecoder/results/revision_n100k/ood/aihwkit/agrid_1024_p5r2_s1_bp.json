@@ -32,8 +32,8 @@
     "read_noise_scale": 2.0,
     "drift_scale": 1.0
   },
-  "drift_score_threshold": 0.011,
-  "drift_score_max": 0.038,
+  "drift_score_threshold": 0.004,
+  "drift_score_max": 0.021,
   "composite_drift_threshold": null,
   "model_gate_threshold": 0.6,
   "rows": [
@@ -53,20 +53,41 @@
       "GEMV_raw_symbol": 0.0610008731617647,
       "GEMV_raw_BER": 0.042710133272058824,
       "GEMV_gate": 0.9662326067686081,
-      "drift_score": 0.060397955030202864,
+      "drift_score": 0.04026819852941176,
       "column_persistence": 0.34070414304733276,
       "row_burst": 0.07955308086824887,
       "syndrome_instability": 0.6526091161568959,
       "composite_drift": 0.25274775942743316,
       "use_gemv": false,
-      "drift_score_max": 0.038,
+      "drift_score_max": 0.021,
       "resolution_floor": 1.3786764705882352e-07,
       "n_codewords_eval": 20000,
       "n_blocks": 10,
       "eval_chunk": 2000,
-      "drift_score_sd": 7.806101868223363e-05,
+      "drift_score_sd": 6.510893428973961e-05,
       "drift_out_of_band_frac": 1.0,
       "drift_score_blocks": [
+        0.0402814,
+        0.0401247,
+        0.0402665,
+        0.0402145,
+        0.0403366,
+        0.0403237,
+        0.0402567,
+        0.0402362,
+        0.0403168,
+        0.0403249
+      ],
+      "composite_drift_sd": 0.0002751011192770062,
+      "Bp_symbol_errors": 1674577,
+      "Bp_bit_errors": 2267336,
+      "GEMV_symbol_errors": 1674577,
+      "GEMV_bit_errors": 2267336,
+      "Affine_post": 0.07643492647058824,
+      "Affine_post_BER": 0.051838993566176474,
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.060397955030202864,
+      "drift_score_blocks_legacy_var4": [
         0.060381,
         0.060223,
         0.060413,
@@ -78,14 +99,24 @@
         0.060458,
         0.060488
       ],
-      "composite_drift_sd": 0.0002751011192770062,
-      "Bp_symbol_errors": 1674577,
-      "Bp_bit_errors": 2267336,
-      "GEMV_symbol_errors": 1674577,
-      "GEMV_bit_errors": 2267336,
-      "Affine_post": 0.07643492647058824,
-      "Affine_post_BER": 0.051838993566176474,
-      "Affine_iters": 3.0
+      "drift_score_cw_sd": 0.004230209046687262,
+      "drift_score_cw_min": 0.02496936274509804,
+      "drift_score_cw_max": 0.059283088235294115,
+      "drift_score_cw_q01": 0.03079044117647059,
+      "drift_score_cw_q99": 0.050551470588235295
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 1,
+    "block": 2000
+  },
+  "drift_band_regated": {
+    "tau_d": 0.004,
+    "tau_d_max": 0.021,
+    "had_max": true,
+    "changes": []
+  }
 }

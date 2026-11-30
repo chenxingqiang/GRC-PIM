@@ -23,8 +23,8 @@ WEIGHTS_DIR = RTL_WEIGHTS
 # The drift gate is a band: the lower bound requires that multi-cycle evidence
 # exists, the upper bound requires that the impairment is no stronger than the
 # calibrator was calibrated for (see sn-article.tex Sec. 4.4).
-TAU_D_Q16 = 721      # 0.011  * 65535
-TAU_D_MAX_Q16 = 2490  # 0.038 * 65535
+TAU_D_Q16 = 262      # 0.004 * 65535 (1024-symbol band, Eq. 7 scale)
+TAU_D_MAX_Q16 = 1376  # 0.021 * 65535
 TAU_G_Q16 = 39321    # 0.6
 
 

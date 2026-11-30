@@ -53,7 +53,7 @@
       "GEMV_raw_symbol": 0.022244117647058824,
       "GEMV_raw_BER": 0.016198023897058822,
       "GEMV_gate": 0.7528462290763855,
-      "drift_score": 0.013944048713892699,
+      "drift_score": 0.00930366881127451,
       "column_persistence": 0.08361482918262482,
       "row_burst": 0.07645571562469444,
       "syndrome_instability": 0.41191340809663135,
@@ -64,9 +64,30 @@
       "n_codewords_eval": 20000,
       "n_blocks": 10,
       "eval_chunk": 2000,
-      "drift_score_sd": 6.834148702951406e-05,
+      "drift_score_sd": 4.620361821452454e-05,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
+        0.0093072,
+        0.0092862,
+        0.0093428,
+        0.0092415,
+        0.0092665,
+        0.0093428,
+        0.0092398,
+        0.0092945,
+        0.009375,
+        0.0093404
+      ],
+      "composite_drift_sd": 0.00023527100842088208,
+      "Bp_symbol_errors": 1959951,
+      "Bp_bit_errors": 2158184,
+      "GEMV_symbol_errors": 1600596,
+      "GEMV_bit_errors": 1788277,
+      "Affine_post": 0.0896805606617647,
+      "Affine_post_BER": 0.049385133272058825,
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.013944048713892699,
+      "drift_score_blocks_legacy_var4": [
         0.013961,
         0.013916,
         0.013986,
@@ -78,14 +99,18 @@
         0.014058,
         0.013991
       ],
-      "composite_drift_sd": 0.00023527100842088208,
-      "Bp_symbol_errors": 1959951,
-      "Bp_bit_errors": 2158184,
-      "GEMV_symbol_errors": 1600596,
-      "GEMV_bit_errors": 1788277,
-      "Affine_post": 0.0896805606617647,
-      "Affine_post_BER": 0.049385133272058825,
-      "Affine_iters": 3.0
+      "drift_score_cw_sd": 0.002117515510230812,
+      "drift_score_cw_min": 0.002297794117647059,
+      "drift_score_cw_max": 0.018229166666666668,
+      "drift_score_cw_q01": 0.004900428921568629,
+      "drift_score_cw_q99": 0.014552696078431373
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 3,
+    "block": 2000
+  }
 }

@@ -47,7 +47,7 @@
       "GEMV_raw_symbol": 0.01693731617647059,
       "GEMV_raw_BER": 0.008507950367647059,
       "GEMV_gate": 0.9845342725515366,
-      "drift_score": 0.031054848805069923,
+      "drift_score": 0.016643106617647056,
       "column_persistence": 0.3949326515197754,
       "row_burst": 0.07422533836988164,
       "syndrome_instability": 0.5380143217722574,
@@ -58,14 +58,14 @@
       "n_codewords_eval": 10000,
       "n_blocks": 5,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.0017764124226234785,
+      "drift_score_sd": 0.0006654530638167906,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
-        0.03,
-        0.032864,
-        0.032757,
-        0.028749,
-        0.030904
+        0.0160865,
+        0.0173228,
+        0.0173398,
+        0.0159348,
+        0.0165316
       ],
       "composite_drift_sd": 0.010651984319415051,
       "Bp_symbol_errors": 83407,
@@ -77,7 +77,20 @@
       "Affine_iters": 3.0,
       "Wbp_post": 0.013113694852941176,
       "Wbp_post_BER": 0.006876700367647059,
-      "Wbp_iters": 3.0
+      "Wbp_iters": 3.0,
+      "drift_score_legacy_var4": 0.031054848805069923,
+      "drift_score_blocks_legacy_var4": [
+        0.03,
+        0.032864,
+        0.032757,
+        0.028749,
+        0.030904
+      ],
+      "drift_score_cw_sd": 0.001680905571168748,
+      "drift_score_cw_min": 0.011029411764705883,
+      "drift_score_cw_max": 0.0234375,
+      "drift_score_cw_q01": 0.012867647058823529,
+      "drift_score_cw_q99": 0.02068014705882353
     },
     {
       "p_bit": 0.003,
@@ -95,7 +108,7 @@
       "GEMV_raw_symbol": 0.01642720588235294,
       "GEMV_raw_BER": 0.008417463235294118,
       "GEMV_gate": 0.986898598074913,
-      "drift_score": 0.02484901212155819,
+      "drift_score": 0.012571875,
       "column_persistence": 0.3633719623088837,
       "row_burst": 0.07508643845977057,
       "syndrome_instability": 0.4772721304337184,
@@ -106,14 +119,14 @@
       "n_codewords_eval": 10000,
       "n_blocks": 5,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.002034494149138674,
+      "drift_score_sd": 0.0008932262088741375,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
-        0.02209,
-        0.02533,
-        0.023513,
-        0.02621,
-        0.027102
+        0.0114026,
+        0.0128137,
+        0.0118881,
+        0.0133836,
+        0.0133714
       ],
       "composite_drift_sd": 0.015065630691053813,
       "Bp_symbol_errors": 89238,
@@ -125,7 +138,20 @@
       "Affine_iters": 3.0,
       "Wbp_post": 0.015540349264705882,
       "Wbp_post_BER": 0.008084650735294118,
-      "Wbp_iters": 3.0
+      "Wbp_iters": 3.0,
+      "drift_score_legacy_var4": 0.02484901212155819,
+      "drift_score_blocks_legacy_var4": [
+        0.02209,
+        0.02533,
+        0.023513,
+        0.02621,
+        0.027102
+      ],
+      "drift_score_cw_sd": 0.0014620209131909069,
+      "drift_score_cw_min": 0.0070465686274509805,
+      "drift_score_cw_max": 0.018535539215686275,
+      "drift_score_cw_q01": 0.009344362745098039,
+      "drift_score_cw_q99": 0.01608455882352941
     },
     {
       "p_bit": 0.001,
@@ -143,7 +169,7 @@
       "GEMV_raw_symbol": 0.014136488970588236,
       "GEMV_raw_BER": 0.007075965073529412,
       "GEMV_gate": 0.9908781409263611,
-      "drift_score": 0.017925815656781197,
+      "drift_score": 0.008105882352941176,
       "column_persistence": 0.31638091504573823,
       "row_burst": 0.07456607107124248,
       "syndrome_instability": 0.39791009074052175,
@@ -154,14 +180,14 @@
       "n_codewords_eval": 10000,
       "n_blocks": 5,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.002126175076293365,
+      "drift_score_sd": 0.0007273411643862121,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
-        0.017637,
-        0.019132,
-        0.014484,
-        0.018318,
-        0.020058
+        0.0077941,
+        0.0087128,
+        0.0070731,
+        0.0080799,
+        0.0088696
       ],
       "composite_drift_sd": 0.017913408972914723,
       "Bp_symbol_errors": 48341,
@@ -173,7 +199,20 @@
       "Affine_iters": 3.0,
       "Wbp_post": 0.014637775735294118,
       "Wbp_post_BER": 0.00751999080882353,
-      "Wbp_iters": 3.0
+      "Wbp_iters": 3.0,
+      "drift_score_legacy_var4": 0.017925815656781197,
+      "drift_score_blocks_legacy_var4": [
+        0.017637,
+        0.019132,
+        0.014484,
+        0.018318,
+        0.020058
+      ],
+      "drift_score_cw_sd": 0.0009615041155075738,
+      "drift_score_cw_min": 0.005208333333333333,
+      "drift_score_cw_max": 0.011795343137254902,
+      "drift_score_cw_q01": 0.0059742647058823525,
+      "drift_score_cw_q99": 0.010263480392156863
     },
     {
       "p_bit": 0.0003,
@@ -191,7 +230,7 @@
       "GEMV_raw_symbol": 0.019423529411764708,
       "GEMV_raw_BER": 0.009745174632352941,
       "GEMV_gate": 0.9938557863235473,
-      "drift_score": 0.01802910156548023,
+      "drift_score": 0.0077352634803921575,
       "column_persistence": 0.34940735101699827,
       "row_burst": 0.07595216296714198,
       "syndrome_instability": 0.4209093078454335,
@@ -202,14 +241,14 @@
       "n_codewords_eval": 10000,
       "n_blocks": 5,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.0018744129412606094,
+      "drift_score_sd": 0.0007929964696764215,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
-        0.014915,
-        0.019494,
-        0.019164,
-        0.017657,
-        0.018915
+        0.0064195,
+        0.0082534,
+        0.0084167,
+        0.0076441,
+        0.0079426
       ],
       "composite_drift_sd": 0.012970040344924237,
       "Bp_symbol_errors": 111616,
@@ -221,7 +260,20 @@
       "Affine_iters": 3.0,
       "Wbp_post": 0.016400735294117647,
       "Wbp_post_BER": 0.008416590073529412,
-      "Wbp_iters": 3.0
+      "Wbp_iters": 3.0,
+      "drift_score_legacy_var4": 0.01802910156548023,
+      "drift_score_blocks_legacy_var4": [
+        0.014915,
+        0.019494,
+        0.019164,
+        0.017657,
+        0.018915
+      ],
+      "drift_score_cw_sd": 0.000809919139183957,
+      "drift_score_cw_min": 0.005821078431372549,
+      "drift_score_cw_max": 0.010263480392156863,
+      "drift_score_cw_q01": 0.005821078431372549,
+      "drift_score_cw_q99": 0.009192708333333367
     },
     {
       "p_bit": 0.0001,
@@ -239,7 +291,7 @@
       "GEMV_raw_symbol": 0.016114889705882353,
       "GEMV_raw_BER": 0.008151654411764705,
       "GEMV_gate": 0.9957437843084336,
-      "drift_score": 0.015713982097804547,
+      "drift_score": 0.006631770833333333,
       "column_persistence": 0.3116399973630905,
       "row_burst": 0.07537096074338802,
       "syndrome_instability": 0.37122057434717814,
@@ -250,14 +302,14 @@
       "n_codewords_eval": 10000,
       "n_blocks": 5,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.0030101157771254155,
+      "drift_score_sd": 0.0012868156992605821,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
-        0.017638,
-        0.012599,
-        0.013745,
-        0.019937,
-        0.014651
+        0.0073943,
+        0.0052606,
+        0.0058703,
+        0.0084665,
+        0.0061671
       ],
       "composite_drift_sd": 0.025950142241817895,
       "Bp_symbol_errors": 77825,
@@ -269,7 +321,27 @@
       "Affine_iters": 3.0,
       "Wbp_post": 0.011223069852941176,
       "Wbp_post_BER": 0.005731985294117647,
-      "Wbp_iters": 3.0
+      "Wbp_iters": 3.0,
+      "drift_score_legacy_var4": 0.015713982097804547,
+      "drift_score_blocks_legacy_var4": [
+        0.017638,
+        0.012599,
+        0.013745,
+        0.019937,
+        0.014651
+      ],
+      "drift_score_cw_sd": 0.0011730036564739565,
+      "drift_score_cw_min": 0.004901960784313725,
+      "drift_score_cw_max": 0.009650735294117647,
+      "drift_score_cw_q01": 0.00505514705882353,
+      "drift_score_cw_q99": 0.008884803921568627
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 101,
+    "block": 2000
+  }
 }

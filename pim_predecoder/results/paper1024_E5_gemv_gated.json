@@ -19,7 +19,7 @@
     ]
   },
   "model": "GEMVResidualCalibrator",
-  "drift_score_threshold": 0.03,
+  "drift_score_threshold": 0.015,
   "model_gate_threshold": 0.6,
   "rows": [
     {
@@ -33,9 +33,20 @@
       "GEMV_raw_symbol": 0.020164292279411765,
       "GEMV_raw_BER": 0.010452090992647059,
       "GEMV_gate": 0.4066946804523468,
-      "drift_score": 0.03409983962774277,
+      "drift_score": 0.017999578737745096,
       "use_gemv": false,
-      "resolution_floor": 3.4466911764705884e-06
+      "resolution_floor": 3.4466911764705884e-06,
+      "drift_score_legacy_var4": 0.03409983962774277,
+      "drift_score_sd": 0.0,
+      "drift_score_blocks": [
+        0.0179996
+      ],
+      "drift_score_cw_sd": 0.0016086589926664558,
+      "drift_score_cw_min": 0.012714460784313725,
+      "drift_score_cw_max": 0.02389705882352941,
+      "drift_score_cw_q01": 0.014705882352941176,
+      "drift_score_cw_q99": 0.022060355392156863,
+      "drift_score_max": null
     },
     {
       "p_bit": 0.003,
@@ -48,9 +59,20 @@
       "GEMV_raw_symbol": 0.012938878676470589,
       "GEMV_raw_BER": 0.006491842830882353,
       "GEMV_gate": 0.40268152952194214,
-      "drift_score": 0.02235322818160057,
+      "drift_score": 0.011343826593137254,
       "use_gemv": false,
-      "resolution_floor": 3.4466911764705884e-06
+      "resolution_floor": 3.4466911764705884e-06,
+      "drift_score_legacy_var4": 0.02235322818160057,
+      "drift_score_sd": 0.0,
+      "drift_score_blocks": [
+        0.0113438
+      ],
+      "drift_score_cw_sd": 0.0012349653389510879,
+      "drift_score_cw_min": 0.0078125,
+      "drift_score_cw_max": 0.015778186274509803,
+      "drift_score_cw_q01": 0.008731617647058824,
+      "drift_score_cw_q99": 0.014552696078431373,
+      "drift_score_max": null
     },
     {
       "p_bit": 0.001,
@@ -63,9 +85,34 @@
       "GEMV_raw_symbol": 0.014122242647058823,
       "GEMV_raw_BER": 0.007069163602941177,
       "GEMV_gate": 0.39679884910583496,
-      "drift_score": 0.018668141216039658,
+      "drift_score": 0.008560049019607843,
       "use_gemv": false,
-      "resolution_floor": 3.4466911764705884e-06
+      "resolution_floor": 3.4466911764705884e-06,
+      "drift_score_legacy_var4": 0.018668141216039658,
+      "drift_score_sd": 0.0,
+      "drift_score_blocks": [
+        0.00856
+      ],
+      "drift_score_cw_sd": 0.0007131424232283243,
+      "drift_score_cw_min": 0.006740196078431373,
+      "drift_score_cw_max": 0.011182598039215686,
+      "drift_score_cw_q01": 0.0070465686274509805,
+      "drift_score_cw_q99": 0.010263480392156863,
+      "drift_score_max": null
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 1,
+    "block": 800
+  },
+  "drift_score_max": null,
+  "drift_band_regated": {
+    "tau_d": 0.015,
+    "tau_d_max": null,
+    "had_max": false,
+    "changes": []
+  }
 }

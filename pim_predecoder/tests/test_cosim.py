@@ -162,3 +162,73 @@ def test_cosim_modules_main(require_iverilog):
             text=True,
         )
         assert proc.returncode == 0, f"{mod} failed:\n{proc.stderr}\n{proc.stdout}"
+
+
+@pytest.mark.rtl
+def test_drift_score_python_rtl_permutations(require_iverilog, tmp_path):
+    """Python Eq. (7) and the RTL detector agree on every cycle ordering.
+
+    One drift-score definition is shared by the manuscript, the Python
+    evaluation (``core.gemv_calibrator.global_drift_score``) and the RTL
+    (``DRIFT_DETECTOR_CODEWORD``). This test closes the chain in hardware:
+    for random multi-cycle reads it streams the natural order and every
+    permutation of the T=4 cycles through the RTL and checks the published
+    Q16 score against the Python value, plus the degenerate cases (identical
+    reads, alternating reads, a single flip at the edge versus the middle of
+    the sequence) where the superseded variance statistic would not match.
+    """
+    from itertools import permutations
+
+    import numpy as np
+
+    from pim_predecoder.core.gemv_calibrator import global_drift_score
+    from pim_predecoder.core.noise3d import apply_pim_noise_3d
+
+    n_bits, n_rows = 64, 4
+    rng = np.random.default_rng(7)
+    sym = rng.integers(0, 3, size=(1, n_bits // 2))
+    natural = apply_pim_noise_3d(sym, n_rows, 0.05, p_drift=0.02,
+                                 p_row_burst=0.05, rng=rng)
+    cases = [natural[:, list(p), :] for p in permutations(range(n_rows))]
+    ident = np.zeros((1, n_rows, n_bits), dtype=np.int64)
+    alt = ident.copy(); alt[0, 1::2, :] = 1
+    edge = ident.copy(); edge[0, 3, :] = 1
+    middle = ident.copy(); middle[0, 1, :] = 1
+    cases += [ident, alt, edge, middle]
+
+    rows_file = tmp_path / "rows.hex"
+    with rows_file.open("w") as fh:
+        for b in cases:
+            for t in range(n_rows):
+                word = 0
+                for i in range(n_bits):
+                    word |= int(b[0, t, i]) << i
+                fh.write(f"{word:0{n_bits // 4}x}\n")
+
+    exe = tmp_path / "tb_drift_stream"
+    build = subprocess.run(
+        ["iverilog", "-g2005", "-o", str(exe), "-s", "tb_drift_stream",
+         f"-Ptb_drift_stream.N_BITS={n_bits}",
+         f"-Ptb_drift_stream.N_ROWS={n_rows}",
+         f"-Ptb_drift_stream.N_CW={len(cases)}",
+         str(RTL / "tb_drift_stream.v"),
+         str(RTL / "DRIFT_DETECTOR_CODEWORD.v")],
+        capture_output=True, text=True,
+    )
+    assert build.returncode == 0, build.stderr
+    run = subprocess.run(["vvp", str(exe), f"+rows={rows_file}"],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    got = {}
+    for line in run.stdout.splitlines():
+        if line.startswith("SCORE"):
+            _, cw, q = line.split()
+            got[int(cw)] = int(q)
+    assert len(got) == len(cases), run.stdout
+    for k, b in enumerate(cases):
+        py = global_drift_score(b)
+        # RTL truncates (disagree*65535)/total; allow one LSB.
+        rtl = got[k]
+        assert abs(int(py * 65535) - rtl) <= 1, (k, py, rtl)
+    # The RTL must also see the order dependence the formula has.
+    assert got[len(cases) - 2] != got[len(cases) - 1]      # edge != middle

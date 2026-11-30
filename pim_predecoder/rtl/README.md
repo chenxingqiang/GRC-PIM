@@ -50,7 +50,7 @@ vvp /tmp/gemv_pipe_tb.o   # prints PIPE_RESULT ... checks=ok
 2. **LLR path:** Replace per-cycle `MESSAGE_TRANS` output with `GRC_PIM_TOP` accumulated/corrected LLR bus (`OUT_LLR`, 3×8-bit signed).
 3. **Downstream:** Use the INT8-to-ECC9 adapter to form the decoder priors. See the [integration boundary](../hw/FEATURE_OFFLOAD.md).
 
-Default thresholds (1024-scale): `TAU_D_Q16 = 721` (0.011), `TAU_G_Q16 = 39321` (0.6).
+Default thresholds (1024-scale, Eq. (7) consecutive-cycle scale): `TAU_D_Q16 = 262` (0.004), `TAU_D_MAX_Q16 = 1376` (0.021), `TAU_G_Q16 = 39321` (0.6). Synthesise at the deployed codeword size with `run_synth.sh -N 1088` (or `-N 288`); the RTL default `N_SYMBOLS = 8` is a demonstrator tile.
 Both are module parameters; the 256-scale configuration uses `TAU_D_Q16 = 328` (0.005).
 See `research/sn-article.tex` Sec. 4.4 for how these were calibrated.
 

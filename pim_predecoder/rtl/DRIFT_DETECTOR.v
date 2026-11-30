@@ -12,8 +12,8 @@
 // defaults are the 1024-symbol rate-16/17 values.
 module DRIFT_DETECTOR #(
     parameter BIT_WIDTH = 16,
-    parameter TAU_D_Q16 = 16'd721,      // 0.011 * 65535, validation-calibrated
-    parameter TAU_D_MAX_Q16 = 16'd2490  // 0.038 * 65535, validation-calibrated
+    parameter TAU_D_Q16 = 16'd262,      // 0.004 * 65535, validation-calibrated (Eq. 7 scale)
+    parameter TAU_D_MAX_Q16 = 16'd1376  // 0.021 * 65535, validation-calibrated (Eq. 7 scale)
 ) (
     input  wire                     CLK,
     input  wire                     RST,
@@ -57,8 +57,8 @@ endmodule
 // Dual gate: drift score band + mean model-confidence gate.
 module GRC_DUAL_GATE #(
     parameter Q_WIDTH = 16,
-    parameter TAU_D_Q16 = 16'd721,       // 0.011
-    parameter TAU_D_MAX_Q16 = 16'd2490,  // 0.038
+    parameter TAU_D_Q16 = 16'd262,       // 0.004
+    parameter TAU_D_MAX_Q16 = 16'd1376,  // 0.021
     parameter TAU_G_Q16 = 16'd39321      // 0.6
 ) (
     input  wire [Q_WIDTH - 1:0] DRIFT_SCORE_Q16,

@@ -1,0 +1,124 @@
+{
+  "baseline": "neural_bp_nachmani",
+  "matrix_info": 256,
+  "matrix_rate": "8_9",
+  "seed": 3,
+  "n_cycles": 4,
+  "bp_iters": 3,
+  "channel": "E2",
+  "train_steps": 800,
+  "train_batch": 64,
+  "lr": 0.01,
+  "n_codewords": 20000,
+  "n_params": 1731,
+  "train_seconds": 48.71,
+  "eval_seconds": 98.3,
+  "train_loss_hist": [
+    [
+      0,
+      0.0010775140253826976
+    ],
+    [
+      80,
+      0.016218610107898712
+    ],
+    [
+      160,
+      0.016774659976363182
+    ],
+    [
+      240,
+      0.023415908217430115
+    ],
+    [
+      320,
+      0.015811987221240997
+    ],
+    [
+      400,
+      0.0031902494374662638
+    ],
+    [
+      480,
+      0.020496590062975883
+    ],
+    [
+      560,
+      0.0003027666243724525
+    ],
+    [
+      640,
+      3.7115562008693814e-05
+    ],
+    [
+      720,
+      0.018291855230927467
+    ],
+    [
+      799,
+      0.029290474951267242
+    ]
+  ],
+  "rows": [
+    {
+      "p_bit": 0.0001,
+      "channel": "synthetic_E2",
+      "Bp_post": 0.00019930555555555554,
+      "Bp_post_BER": 9.965277777777777e-05,
+      "NBP_post": 1.9791666666666665e-05,
+      "NBP_post_BER": 9.895833333333333e-06,
+      "gain_BER": 10.070175438596491,
+      "gain_SER": 10.070175438596491,
+      "resolution_floor": 5.208333333333334e-07,
+      "n_codewords_eval": 20000
+    },
+    {
+      "p_bit": 0.0003,
+      "channel": "synthetic_E2",
+      "Bp_post": 1.1284722222222222e-05,
+      "Bp_post_BER": 5.642361111111111e-06,
+      "NBP_post": 1.7361111111111112e-07,
+      "NBP_post_BER": 8.680555555555556e-08,
+      "gain_BER": 65.0,
+      "gain_SER": 65.0,
+      "resolution_floor": 5.208333333333334e-07,
+      "n_codewords_eval": 20000
+    },
+    {
+      "p_bit": 0.001,
+      "channel": "synthetic_E2",
+      "Bp_post": 0.0004942708333333333,
+      "Bp_post_BER": 0.0002482638888888889,
+      "NBP_post": 0.0003296875,
+      "NBP_post_BER": 0.00016571180555555556,
+      "gain_BER": 1.498166579360922,
+      "gain_SER": 1.4992101105845181,
+      "resolution_floor": 5.208333333333334e-07,
+      "n_codewords_eval": 20000
+    },
+    {
+      "p_bit": 0.003,
+      "channel": "synthetic_E2",
+      "Bp_post": 0.00011892361111111111,
+      "Bp_post_BER": 5.9461805555555555e-05,
+      "NBP_post": 0.00010121527777777778,
+      "NBP_post_BER": 5.060763888888889e-05,
+      "gain_BER": 1.1749571183533447,
+      "gain_SER": 1.1749571183533447,
+      "resolution_floor": 5.208333333333334e-07,
+      "n_codewords_eval": 20000
+    },
+    {
+      "p_bit": 0.005,
+      "channel": "synthetic_E2",
+      "Bp_post": 0.0,
+      "Bp_post_BER": 0.0,
+      "NBP_post": 0.0,
+      "NBP_post_BER": 0.0,
+      "gain_BER": Infinity,
+      "gain_SER": Infinity,
+      "resolution_floor": 5.208333333333334e-07,
+      "n_codewords_eval": 20000
+    }
+  ]
+}

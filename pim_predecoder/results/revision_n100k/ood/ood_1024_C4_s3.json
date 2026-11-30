@@ -31,7 +31,7 @@
     "rtn_amp": 0.0,
     "rtn_switch": 0.5
   },
-  "drift_score_threshold": 0.011,
+  "drift_score_threshold": 0.004,
   "composite_drift_threshold": null,
   "model_gate_threshold": 0.6,
   "rows": [
@@ -51,7 +51,7 @@
       "GEMV_raw_symbol": 0.12099402573529412,
       "GEMV_raw_BER": 0.07026263786764705,
       "GEMV_gate": 0.8148495838046074,
-      "drift_score": 0.20650696754455566,
+      "drift_score": 0.0803845818014706,
       "column_persistence": 0.8880752086639404,
       "row_burst": 0.0754448691260977,
       "syndrome_instability": 0.5250867206454277,
@@ -61,7 +61,7 @@
       "n_codewords_eval": 20000,
       "n_blocks": 10,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.00022070194651627322,
+      "drift_score_sd": 9.641189154939127e-05,
       "composite_drift_sd": 0.0005523286359091877,
       "Bp_symbol_errors": 2475729,
       "Bp_bit_errors": 3121117,
@@ -69,7 +69,51 @@
       "GEMV_bit_errors": 3042019,
       "Affine_post": 0.10704186580882354,
       "Affine_post_BER": 0.07285967371323529,
-      "Affine_iters": 3.0
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.20650696754455566,
+      "drift_score_blocks": [
+        0.0805596,
+        0.0804143,
+        0.0804389,
+        0.080422,
+        0.0802536,
+        0.0804516,
+        0.0804194,
+        0.0802927,
+        0.0803203,
+        0.0802734
+      ],
+      "drift_score_cw_sd": 0.004328304528038406,
+      "drift_score_cw_min": 0.06311274509803921,
+      "drift_score_cw_max": 0.09849877450980392,
+      "drift_score_cw_q01": 0.0703125,
+      "drift_score_cw_q99": 0.09037990196078431,
+      "GEMV_ungated_post": 0.12110441176470588,
+      "GEMV_ungated_post_BER": 0.06989933363970588,
+      "GEMV_ungated_iters": 3.0,
+      "GEMV_ungated_symbol_errors": 2635232,
+      "GEMV_ungated_bit_errors": 3042019,
+      "drift_score_max": null
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 3,
+    "block": 2000
+  },
+  "drift_score_max": null,
+  "drift_band_regated": {
+    "tau_d": 0.004,
+    "tau_d_max": null,
+    "had_max": false,
+    "changes": [
+      [
+        0.005,
+        false,
+        true
+      ]
+    ]
+  }
 }

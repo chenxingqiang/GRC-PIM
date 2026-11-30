@@ -1,0 +1,88 @@
+{
+  "label": "single_read_256_s3",
+  "matrix_info": 256,
+  "matrix_rate": "8_9",
+  "matrix_shape": {
+    "H": [
+      32,
+      288
+    ],
+    "G": [
+      256,
+      288
+    ]
+  },
+  "test_p_drift": 0.005,
+  "test_p_row_burst": 0.005,
+  "drift_persist": 3,
+  "seed": 3,
+  "eval_seed": 3,
+  "n_codewords": 20000,
+  "eval_chunk": 2000,
+  "bp_iters": 3,
+  "channel": "synthetic",
+  "read_cycles_T1": 1,
+  "with_t4": true,
+  "rows": [
+    {
+      "p_bit": 0.005,
+      "T1_post_SER": 0.010308159722222222,
+      "T1_post_BER": 0.0053546875,
+      "T1_raw_read_BER": 0.008579166666666667,
+      "T1_symbol_errors": 59375,
+      "T1_bit_errors": 61686,
+      "n_codewords_eval": 20000,
+      "resolution_floor": 5.208333333333334e-07,
+      "T4_Bp_post_SER": 0.002740625,
+      "T4_Bp_post_BER": 0.00141171875
+    },
+    {
+      "p_bit": 0.003,
+      "T1_post_SER": 0.011219965277777778,
+      "T1_post_BER": 0.005789756944444445,
+      "T1_raw_read_BER": 0.008352430555555556,
+      "T1_symbol_errors": 64627,
+      "T1_bit_errors": 66698,
+      "n_codewords_eval": 20000,
+      "resolution_floor": 5.208333333333334e-07,
+      "T4_Bp_post_SER": 0.0016572916666666667,
+      "T4_Bp_post_BER": 0.0008764756944444445
+    },
+    {
+      "p_bit": 0.001,
+      "T1_post_SER": 0.007136458333333333,
+      "T1_post_BER": 0.0036153645833333333,
+      "T1_raw_read_BER": 0.0055036458333333335,
+      "T1_symbol_errors": 41106,
+      "T1_bit_errors": 41649,
+      "n_codewords_eval": 20000,
+      "resolution_floor": 5.208333333333334e-07,
+      "T4_Bp_post_SER": 0.0005701388888888889,
+      "T4_Bp_post_BER": 0.0002873263888888889
+    },
+    {
+      "p_bit": 0.0003,
+      "T1_post_SER": 0.0065664930555555555,
+      "T1_post_BER": 0.0033006944444444446,
+      "T1_raw_read_BER": 0.005345486111111111,
+      "T1_symbol_errors": 37823,
+      "T1_bit_errors": 38024,
+      "n_codewords_eval": 20000,
+      "resolution_floor": 5.208333333333334e-07,
+      "T4_Bp_post_SER": 0.0026673611111111112,
+      "T4_Bp_post_BER": 0.0014181423611111111
+    },
+    {
+      "p_bit": 0.0001,
+      "T1_post_SER": 0.0031854166666666667,
+      "T1_post_BER": 0.0016029513888888888,
+      "T1_raw_read_BER": 0.0037532118055555556,
+      "T1_symbol_errors": 18348,
+      "T1_bit_errors": 18466,
+      "n_codewords_eval": 20000,
+      "resolution_floor": 5.208333333333334e-07,
+      "T4_Bp_post_SER": 0.0014196180555555555,
+      "T4_Bp_post_BER": 0.0007303819444444444
+    }
+  ]
+}

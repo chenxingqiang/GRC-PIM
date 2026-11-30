@@ -38,7 +38,7 @@
       "GEMV_raw_symbol": 0.017100183823529413,
       "GEMV_raw_BER": 0.00889016544117647,
       "GEMV_gate": 0.9851486086845398,
-      "drift_score": 0.030071288347244263,
+      "drift_score": 0.016209252450980392,
       "column_persistence": 0.376248300075531,
       "row_burst": 0.07270576464181834,
       "syndrome_instability": 0.5361451946894329,
@@ -47,7 +47,24 @@
       "resolution_floor": 1.3786764705882354e-06,
       "Affine_post": 0.009674172794117647,
       "Affine_post_BER": 0.0050211397058823526,
-      "Affine_iters": 3.0
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.030071288347244263,
+      "drift_score_sd": 0.0,
+      "drift_score_blocks": [
+        0.0162093
+      ],
+      "drift_score_cw_sd": 0.001545506782259393,
+      "drift_score_cw_min": 0.011948529411764705,
+      "drift_score_cw_max": 0.02190563725490196,
+      "drift_score_cw_q01": 0.012714460784313725,
+      "drift_score_cw_q99": 0.019761029411764705
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 2,
+    "block": 2000
+  }
 }

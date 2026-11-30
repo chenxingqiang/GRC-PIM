@@ -57,9 +57,9 @@ def test_drift_score_far_above_training_range_under_strong_retention(
         hg_default, rng):
     """A steep retention exponent pushes the score well past the Bernoulli range.
 
-    The synthetic channel the model is trained on tops out near 0.031; strong
-    conductance-domain drift reaches an order of magnitude higher, which is the
-    condition the upper gate bound exists to reject.
+    On Eq. (7) the synthetic channel the model is trained on scores about
+    0.017 at p_bit = 5e-3; strong conductance-domain drift lands several times
+    higher, which is the condition the upper gate bound exists to reject.
     """
     _, G = hg_default
     clean = encode(rng.integers(0, 3, size=(64, G.shape[0])), G)
@@ -67,8 +67,11 @@ def test_drift_score_far_above_training_range_under_strong_retention(
                                  p_drift=5e-3, p_row_burst=5e-3, rng=rng)
     ood = apply_pim_noise_conductance(
         clean, n_cycles=4, sigma_ln=0.05, drift_nu=0.15, rng=rng)
-    assert global_drift_score(trained) < 0.05
-    assert global_drift_score(ood) > 0.15
+    d_trained = global_drift_score(trained)
+    d_ood = global_drift_score(ood)
+    assert d_trained < 0.03
+    assert d_ood > 0.06
+    assert d_ood > 3.0 * d_trained
 
 
 def test_global_drift_score_bounds(rng):
@@ -334,3 +337,84 @@ def test_column_and_row_scores(rng):
     rb = row_burst_score(noisy)
     assert 0.0 <= cp <= 1.0
     assert 0.0 <= rb <= 1.0
+
+
+# ---------------------------------------------------------------------------
+# Drift-score definition: one statistic shared by Eq. (7), Python and RTL.
+# ---------------------------------------------------------------------------
+
+def _eq7_literal(b: np.ndarray) -> float:
+    """Eq. (7) of the manuscript written out as the double sum."""
+    B, T, W = b.shape
+    total = 0
+    for t in range(T - 1):
+        for i in range(W):
+            total += int(np.sum(b[:, t, i] != b[:, t + 1, i]))
+    return total / (B * (T - 1) * W)
+
+
+def test_global_drift_score_is_eq7(rng):
+    """The Python score is the manuscript's Eq. (7), not a proxy for it."""
+    sym = rng.integers(0, 3, size=(6, 40))
+    noisy = apply_pim_noise_3d(sym, 4, 0.05, p_drift=0.02, p_row_burst=0.02,
+                               rng=rng)
+    assert global_drift_score(noisy) == pytest.approx(_eq7_literal(noisy),
+                                                      abs=1e-12)
+
+
+def test_global_drift_score_matches_rtl_model_under_cycle_permutations(rng):
+    """Python and the bit-accurate RTL model agree on every cycle ordering.
+
+    Both statistics depend on the order of the read cycles, so agreement is
+    checked on the natural order and on every other permutation of the T=4
+    cycles, including the edge/middle placements of a single flip that the
+    superseded variance statistic could not distinguish.
+    """
+    from itertools import permutations
+    from pim_predecoder.hw.llr import hw_drift_score_q16
+
+    sym = rng.integers(0, 3, size=(5, 64))
+    noisy = apply_pim_noise_3d(sym, 4, 0.03, p_drift=0.01, p_row_burst=0.01,
+                               rng=rng)
+    scores = set()
+    for perm in permutations(range(4)):
+        b = noisy[:, list(perm), :]
+        py = global_drift_score(b)
+        q16 = hw_drift_score_q16(b)
+        # The RTL truncates (disagree*65535)/total; the Python model rounds.
+        assert abs(int(round(py * 65535)) - q16) <= 1
+        scores.add(round(py, 9))
+    # Order dependence: the permutations do not all give the same score.
+    assert len(scores) > 1
+
+
+def test_single_flip_edge_versus_middle_is_distinguished(rng):
+    """A flip in the middle of the sequence creates two disagreeing pairs.
+
+    This is the concrete case where Eq. (7) and the superseded 4*var statistic
+    differ: the variance of (0,0,0,1) equals that of (0,1,0,0), whereas the
+    consecutive-cycle score sees one disagreeing pair in the first and two in
+    the second.
+    """
+    from pim_predecoder.core.gemv_calibrator import (
+        global_drift_score_legacy_var4)
+
+    edge = np.zeros((1, 4, 8), dtype=np.int64)
+    edge[0, 3, :] = 1                       # flip on the last cycle only
+    middle = np.zeros((1, 4, 8), dtype=np.int64)
+    middle[0, 1, :] = 1                     # flip on the second cycle only
+    assert global_drift_score(edge) == pytest.approx(1 / 3)
+    assert global_drift_score(middle) == pytest.approx(2 / 3)
+    # The legacy statistic is permutation-invariant and so cannot tell these
+    # apart; it is therefore not a rescaling of Eq. (7).
+    assert global_drift_score_legacy_var4(edge) == pytest.approx(
+        global_drift_score_legacy_var4(middle))
+    assert global_drift_score_legacy_var4(edge) == pytest.approx(0.75)
+
+
+def test_global_drift_score_degenerate_inputs():
+    assert global_drift_score(np.zeros((2, 1, 8), dtype=np.int64)) == 0.0
+    assert global_drift_score(np.zeros((2, 4, 8), dtype=np.int64)) == 0.0
+    alternating = np.zeros((1, 4, 4), dtype=np.int64)
+    alternating[0, 1::2, :] = 1              # 0,1,0,1 on every bit
+    assert global_drift_score(alternating) == pytest.approx(1.0)

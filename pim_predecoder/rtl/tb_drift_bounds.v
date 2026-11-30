@@ -68,13 +68,13 @@ module tb_drift_bounds;
     // Band-pass bound check on the combinational gate.
     reg [15:0] d_in, g_in;
     wire use_gemv;
-    GRC_DUAL_GATE #(.TAU_D_Q16(16'd721), .TAU_D_MAX_Q16(16'd2490),
+    GRC_DUAL_GATE #(.TAU_D_Q16(16'd262), .TAU_D_MAX_Q16(16'd1376),
                     .TAU_G_Q16(16'd39321))
         gate (.DRIFT_SCORE_Q16(d_in), .GATE_MEAN_Q16(g_in), .USE_GEMV(use_gemv));
 
     // Same gate carrying the 256-symbol rate-8/9 band.
     wire use_gemv_256;
-    GRC_DUAL_GATE #(.TAU_D_Q16(16'd328), .TAU_D_MAX_Q16(16'd2949),
+    GRC_DUAL_GATE #(.TAU_D_Q16(16'd131), .TAU_D_MAX_Q16(16'd1638),
                     .TAU_G_Q16(16'd39321))
         gate_256 (.DRIFT_SCORE_Q16(d_in), .GATE_MEAN_Q16(g_in),
                   .USE_GEMV(use_gemv_256));
@@ -126,39 +126,42 @@ module tb_drift_bounds;
         run_case(2000, 32, 15981, "32-bit wrap point (documented limit)");
 
         // Band-pass bounds, with the confidence gate held open.
-        check_gate(16'd720,   16'd65535, 1'b0, "just below tau_d");
-        check_gate(16'd721,   16'd65535, 1'b1, "exactly tau_d");
-        check_gate(16'd2003,  16'd65535, 1'b1, "block-stat max 0.030565");
-        check_gate(16'd2490,  16'd65535, 1'b1, "exactly tau_d_max");
-        check_gate(16'd2491,  16'd65535, 1'b0, "just above tau_d_max");
-        check_gate(16'd3034,  16'd65535, 1'b0, "C3 RTN dominated 0.0463");
-        check_gate(16'd13539, 16'd65535, 1'b0, "C4 strong drift 0.2066");
+        // All scores are on the Eq. (7) consecutive-cycle disagreement scale
+        // (1024-symbol band 0.004 .. 0.021, i.e. Q16 262 .. 1376).
+        check_gate(16'd261,   16'd65535, 1'b0, "just below tau_d");
+        check_gate(16'd262,   16'd65535, 1'b1, "exactly tau_d");
+        check_gate(16'd1100,  16'd65535, 1'b1, "block-stat max 0.01678");
+        check_gate(16'd1376,  16'd65535, 1'b1, "exactly tau_d_max");
+        check_gate(16'd1377,  16'd65535, 1'b0, "just above tau_d_max");
+        check_gate(16'd2023,  16'd65535, 1'b0, "C3 RTN dominated 0.0309");
+        check_gate(16'd5270,  16'd65535, 1'b0, "C4 strong drift 0.0804");
         check_gate(16'd0,     16'd65535, 1'b0, "C1 static spread 0.0");
-        // Confidence gate still has veto power inside the band.
-        check_gate(16'd2003,  16'd39320, 1'b0, "in band but tau_g closed");
+        // Acceptance gate still has veto power inside the band.
+        check_gate(16'd1100,  16'd39320, 1'b0, "in band but tau_g closed");
 
         // Per-codeword granularity: the detector publishes once per codeword,
         // and at that granularity the in-distribution and conductance-domain
         // score distributions overlap. These two cases pin the overlap so the
         // band is not mistaken for a perfect separator: the worst measured
-        // in-distribution codeword (0.04147) is rejected, costing 1.05% of
-        // codewords their calibration, and the mildest measured C3 codeword
-        // (0.02803) is admitted, leaking 7.65% of that channel through.
-        check_gate(16'd2717,  16'd65535, 1'b0, "in-dist worst codeword 0.04147");
-        check_gate(16'd1837,  16'd65535, 1'b1, "C3 mildest codeword 0.02803");
+        // in-distribution codeword (0.02405, val seed 1) is rejected, costing
+        // 0.63% of codewords their calibration, and the mildest measured C3
+        // codeword (0.01593) is admitted, leaking 0.52% of that channel
+        // through (100,000 and 20,000 replayed codewords respectively).
+        check_gate(16'd1576,  16'd65535, 1'b0, "in-dist worst codeword 0.02405");
+        check_gate(16'd1044,  16'd65535, 1'b1, "C3 mildest codeword 0.01593");
 
         // The 256-symbol rate-8/9 configuration carries its own band, because
         // its per-codeword drift score has 2.0x the spread of the 1024-symbol
-        // score (s.d. 0.00662 vs 0.00331) -- it averages over fewer symbols.
-        // Applying the same mean+2 s.d. rule gives 0.045 rather than 0.038,
+        // score (s.d. 0.00357 vs 0.00179) -- it averages over fewer symbols.
+        // Applying the same mean+2 s.d. rule gives 0.025 rather than 0.021,
         // which is why the bound is per-scale rather than global.
-        check_gate_256(16'd327,   16'd65535, 1'b0, "256: just below tau_d");
-        check_gate_256(16'd328,   16'd65535, 1'b1, "256: exactly tau_d");
-        check_gate_256(16'd2027,  16'd65535, 1'b1, "256: per-cw mean 0.03094");
-        check_gate_256(16'd2949,  16'd65535, 1'b1, "256: exactly tau_d_max");
-        check_gate_256(16'd2950,  16'd65535, 1'b0, "256: just above tau_d_max");
-        check_gate_256(16'd3925,  16'd65535, 1'b0, "256: worst codeword 0.05990");
-        check_gate_256(16'd3034,  16'd65535, 1'b0, "256: C3 still rejected");
+        check_gate_256(16'd130,   16'd65535, 1'b0, "256: just below tau_d");
+        check_gate_256(16'd131,   16'd65535, 1'b1, "256: exactly tau_d");
+        check_gate_256(16'd1092,  16'd65535, 1'b1, "256: per-cw mean 0.01667");
+        check_gate_256(16'd1638,  16'd65535, 1'b1, "256: exactly tau_d_max");
+        check_gate_256(16'd1639,  16'd65535, 1'b0, "256: just above tau_d_max");
+        check_gate_256(16'd2237,  16'd65535, 1'b0, "256: worst codeword 0.03414");
+        check_gate_256(16'd2023,  16'd65535, 1'b0, "256: C3 still rejected");
 
         if (errors == 0) $display("\nALL CHECKS PASSED");
         else             $display("\n%0d CHECK(S) FAILED", errors);

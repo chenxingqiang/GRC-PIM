@@ -97,8 +97,13 @@ def test_diagnostic_gate_uses_bit_floor_and_two_conditions() -> None:
     rows = gate_scenarios()
     assert all(r.ber_floor == pytest.approx(3 / (800 * 1088 * 2)) for r in rows)
     assert [r.scenario for r in rows if r.use_gemv] == ["E2"]
-    assert [r.scenario for r in rows if 0.011 <= r.drift_score <= 0.038
-            and r.acceptance_score >= 0.6] == ["E1", "E2", "E3"]
+    # At the deployed 1024-symbol band (Eq. (7) scale, from result_data.GATE)
+    # E1 and E3 would pass both gates too; only the diagnostic threshold of
+    # the figure singles out E2.
+    from pim_predecoder.result_data import GATE
+    lo, hi = GATE["tau_d_1024"], GATE["tau_d_max_1024"]
+    assert [r.scenario for r in rows if lo <= r.drift_score <= hi
+            and r.acceptance_score >= GATE["tau_g"]] == ["E1", "E2", "E3"]
 
 
 def test_wbp_calibration_missing_seed_raises(tmp_path: Path) -> None:

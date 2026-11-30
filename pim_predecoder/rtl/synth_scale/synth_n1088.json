@@ -1,0 +1,23 @@
+{
+  "liberty": "/tmp/lib/ng45.lib",
+  "n_symbols": 1088,
+  "n_bits": 2176,
+  "cells": 817720,
+  "flops": 200899,
+  "flop_area_um2_liberty": 912110.6,
+  "area_um2_liberty": 1781690.61,
+  "sequential_um2": 912224.655999,
+  "nand2_um2_liberty": 0.798,
+  "gate_equivalents": 2232695.0,
+  "nand2_um2_target": 0.32,
+  "core_cell_area_um2_target": 714462.4,
+  "pr_utilisation": 0.6,
+  "placed_area_um2": 1190770.7,
+  "weight_sram_um2": 3000.0,
+  "total_area_mm2_with_pr": 1.19377,
+  "nand2_um2_40nm": 0.65,
+  "weight_sram_um2_40nm": 6000.0,
+  "total_area_mm2_40nm": 2.42475,
+  "decoder_area_mm2_40nm": 0.8,
+  "ratio_to_decoder_matched_40nm": 3.0309
+}

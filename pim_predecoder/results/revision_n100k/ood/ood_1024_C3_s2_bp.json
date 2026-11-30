@@ -31,8 +31,8 @@
     "rtn_amp": 0.05,
     "rtn_switch": 0.5
   },
-  "drift_score_threshold": 0.011,
-  "drift_score_max": 0.035,
+  "drift_score_threshold": 0.004,
+  "drift_score_max": 0.021,
   "composite_drift_threshold": null,
   "model_gate_threshold": 0.6,
   "rows": [
@@ -52,18 +52,18 @@
       "GEMV_raw_symbol": 0.022102987132352942,
       "GEMV_raw_BER": 0.015041796875,
       "GEMV_gate": 0.973907470703125,
-      "drift_score": 0.04620538279414177,
+      "drift_score": 0.030811243872549018,
       "column_persistence": 0.20856298357248307,
       "row_burst": 0.07467110963200667,
       "syndrome_instability": 0.5226346039851506,
       "composite_drift": 0.18777377259450187,
       "use_gemv": false,
-      "drift_score_max": 0.035,
+      "drift_score_max": 0.021,
       "resolution_floor": 1.3786764705882352e-07,
       "n_codewords_eval": 20000,
       "n_blocks": 10,
       "eval_chunk": 2000,
-      "drift_score_sd": 0.00013416269391664225,
+      "drift_score_sd": 9.06524582575312e-05,
       "composite_drift_sd": 0.0004426870359492714,
       "Bp_symbol_errors": 421057,
       "Bp_bit_errors": 583287,
@@ -71,7 +71,37 @@
       "GEMV_bit_errors": 583287,
       "Affine_post": 0.019297150735294116,
       "Affine_post_BER": 0.01337642463235294,
-      "Affine_iters": 3.0
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.04620538279414177,
+      "drift_score_blocks": [
+        0.030685,
+        0.0308194,
+        0.0310182,
+        0.0307878,
+        0.0307208,
+        0.030763,
+        0.0307861,
+        0.0308484,
+        0.0308316,
+        0.0308522
+      ],
+      "drift_score_cw_sd": 0.0041088332064186635,
+      "drift_score_cw_min": 0.01608455882352941,
+      "drift_score_cw_max": 0.050551470588235295,
+      "drift_score_cw_q01": 0.021599264705882353,
+      "drift_score_cw_q99": 0.040747549019607844
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 2,
+    "block": 2000
+  },
+  "drift_band_regated": {
+    "tau_d": 0.004,
+    "tau_d_max": 0.021,
+    "changes": []
+  }
 }

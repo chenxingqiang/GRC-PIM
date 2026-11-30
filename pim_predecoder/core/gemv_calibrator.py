@@ -21,13 +21,39 @@ GEMV_FEATURES = 13
 
 
 def global_drift_score(noisy_bits_3d: np.ndarray) -> float:
-    """Cheap global score for temporal correlation / drift strength.
+    """Global temporal-disagreement score, Eq. (7) of the manuscript.
 
-    The score is the mean per-bit disagreement across repeated reads, scaled to
-    [0, 1]. In the synthetic channels used here, iid is around 0.015, weak drift
-    around 0.02, and strong drift around 0.04 at p_bit=5e-3.
+    The mean fraction of bit positions that differ between *consecutive* read
+    cycles::
+
+        d = 1 / ((T-1) * 2N) * sum_{t=1}^{T-1} sum_i 1[b_{t,i} != b_{t+1,i}]
+
+    This is the single definition shared by the manuscript, by the released
+    RTL (``DRIFT_DETECTOR_CODEWORD.v`` compares each cycle row with the
+    previous one) and by its bit-accurate Python model
+    (``hw.llr.hw_drift_score_q16``). The score is order-dependent: a bit that
+    flips once contributes one disagreeing pair whether the flip happens at
+    the edge or in the middle of the sequence, so permuting the cycles changes
+    the score. On the synthetic channels at p_bit = 5e-3 and T = 4 the i.i.d.
+    channel scores about 0.010, weak drift about 0.010 and strong drift about
+    0.017.
+
+    An earlier version of this function returned ``4 * var`` over the cycle
+    axis, which is permutation-invariant and is *not* a rescaling of this
+    statistic (the ratio between the two varies from about 1.5 to 2.4 with the
+    channel); ``global_drift_score_legacy_var4`` keeps that statistic only so
+    that archived results can be replayed and checked.
     """
-    return float(noisy_bits_3d.astype(np.float32).var(axis=1).mean() * 4.0)
+    b = np.asarray(noisy_bits_3d)
+    if b.ndim != 3 or b.shape[1] < 2:
+        return 0.0
+    return float(np.not_equal(b[:, 1:, :], b[:, :-1, :]).mean())
+
+
+def global_drift_score_legacy_var4(noisy_bits_3d: np.ndarray) -> float:
+    """The superseded ``4 * var`` statistic; see ``global_drift_score``."""
+    return float(np.asarray(noisy_bits_3d).astype(np.float32)
+                 .var(axis=1).mean() * 4.0)
 
 
 DEFAULT_DRIFT_WEIGHTS: dict[str, float] = {

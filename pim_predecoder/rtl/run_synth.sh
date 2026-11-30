@@ -32,14 +32,21 @@ NAND2_40NM="0.65"
 SRAM_40NM="6000"
 DECODER_MM2="0.8"       # Shi et al. 40 nm NB-LDPC decoder area
 
-while getopts "l:n:u:s:o:" opt; do
+# Codeword size the top is synthesised for. The RTL default (8 symbols) is a
+# demonstrator tile; the deployed scales are 288 (rate-8/9 code, 256 info
+# symbols) and 1088 (rate-16/17 code, 1024 info symbols). N_BITS = 2*N and
+# SYM_IDX_W = ceil(log2 N) follow from it.
+N_SYMBOLS=""
+
+while getopts "l:n:u:s:o:N:" opt; do
   case "$opt" in
+    N) N_SYMBOLS="$OPTARG" ;;
     l) LIBERTY="$OPTARG" ;;
     n) NAND2_TARGET="$OPTARG" ;;
     u) UTIL="$OPTARG" ;;
     s) SRAM_UM2="$OPTARG" ;;
     o) OUT="$OPTARG" ;;
-    *) echo "usage: $0 [-l liberty] [-n nand2_area] [-u util] [-s sram_um2] [-o out.json]" >&2; exit 2 ;;
+    *) echo "usage: $0 [-N n_symbols] [-l liberty] [-n nand2_area] [-u util] [-s sram_um2] [-o out.json]" >&2; exit 2 ;;
   esac
 done
 
@@ -49,12 +56,19 @@ command -v yosys >/dev/null 2>&1 || { echo "yosys not found. Install: brew insta
 LOG="${OUT%.json}.log"
 cd "$ROOT"
 
+CHPARAM=""
+if [ -n "$N_SYMBOLS" ]; then
+  SYM_IDX_W=$(python3 -c "import math,sys; print(max(1, math.ceil(math.log2(int(sys.argv[1])))))" "$N_SYMBOLS")
+  CHPARAM="chparam -set N_SYMBOLS $N_SYMBOLS -set N_BITS $((2 * N_SYMBOLS)) -set SYM_IDX_W $SYM_IDX_W GRC_PIM_TOP;"
+fi
+
 # Weight ROMs are loaded with $readmemh relative to the repo root.
 yosys -l "$LOG" -p "
 read_liberty -lib $LIBERTY;
 read_verilog $VDIR/INT8_GEMV_MLP.v $VDIR/DRIFT_DETECTOR.v \
              $VDIR/DRIFT_DETECTOR_CODEWORD.v $VDIR/GRC_LLR_LUT.v \
              $VDIR/LLR_INT8_TO_ECC3.v $VDIR/GRC_PIM_TOP.v;
+$CHPARAM
 synth -top GRC_PIM_TOP -flatten;
 dfflibmap -liberty $LIBERTY;
 abc -liberty $LIBERTY;
@@ -63,17 +77,26 @@ stat -liberty $LIBERTY;
 " >/dev/null
 
 python3 - "$LOG" "$LIBERTY" "$NAND2_TARGET" "$UTIL" "$SRAM_UM2" "$OUT" \
-         "$NAND2_40NM" "$SRAM_40NM" "$DECODER_MM2" <<'PY'
+         "$NAND2_40NM" "$SRAM_40NM" "$DECODER_MM2" "${N_SYMBOLS:-8}" <<'PY'
 import json, re, sys
 
 log, liberty, nand2_target, util, sram_um2, out = sys.argv[1:7]
 nand2_40, sram_40, decoder_mm2 = (float(v) for v in sys.argv[7:10])
+n_symbols = int(sys.argv[10])
 nand2_target, util, sram_um2 = float(nand2_target), float(util), float(sram_um2)
 
 text = open(log).read()
 area = float(re.findall(r"Chip area for module \S*GRC_PIM_TOP\S*: ([0-9.]+)", text)[-1])
 seq = re.findall(r"sequential elements: ([0-9.]+)", text)
-cells = int(re.findall(r"^\s+(\d+) cells$", text, re.M)[-1])
+stat_tail = text[text.rfind("Printing statistics"):]
+# yosys >= 0.40 prints "<count> <area> cells"; older versions "<count> cells".
+m_cells = re.findall(r"^\s+(\d+)\s+(?:[0-9.E+]+\s+)?cells$", stat_tail, re.M)
+cells = int(m_cells[-1])
+# Flip-flops of the mapped netlist and their liberty area: the storage proxy
+# for the codeword buffers, which scale with N_SYMBOLS.
+ff_rows = re.findall(r"^\s+(\d+)\s+([0-9.E+]+)\s+(DFF\S*)$", stat_tail, re.M)
+flops = sum(int(n) for n, _, _ in ff_rows)
+flop_area = sum(float(a) for _, a, _ in ff_rows)
 
 lib = open(liberty).read()
 m = re.search(r"cell \(NAND2_X1\)\s*\{(.{0,400})", lib, re.S)
@@ -89,7 +112,11 @@ total_40 = ge * nand2_40 / util + sram_40
 
 report = {
     "liberty": liberty,
+    "n_symbols": n_symbols,
+    "n_bits": 2 * n_symbols,
     "cells": cells,
+    "flops": flops,
+    "flop_area_um2_liberty": round(flop_area, 1),
     "area_um2_liberty": area,
     "sequential_um2": float(seq[-1]) if seq else None,
     "nand2_um2_liberty": nand2_ref,
@@ -109,7 +136,8 @@ report = {
 with open(out, "w") as f:
     json.dump(report, f, indent=2)
 
-print(f"cells                     {cells:,}")
+print(f"n_symbols                 {n_symbols}")
+print(f"cells                     {cells:,}  (flops {flops:,})")
 print(f"area @ liberty            {area:,.0f} um2  ({liberty})")
 print(f"gate equivalents          {ge:,.0f} GE")
 print(f"core cells @ target tech  {core:,.0f} um2  (NAND2={nand2_target} um2)")

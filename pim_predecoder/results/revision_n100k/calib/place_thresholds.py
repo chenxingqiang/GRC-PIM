@@ -34,7 +34,10 @@ ROOT = "pim_predecoder/results/revision_n100k"
 CALIB = os.path.join(ROOT, "calib")
 
 # Deployed constants, quoted here only so that the script can check them.
-BAND = {"1024": (0.011, 0.038), "256": (0.005, 0.045)}
+# These are on the Eq. (7) consecutive-cycle disagreement scale shared by the
+# manuscript, the Python evaluation and the RTL (see
+# scripts/replay_drift_eq7.py for the re-derivation from the archived runs).
+BAND = {"1024": (0.004, 0.021), "256": (0.002, 0.025)}
 TAU_G = 0.6
 
 
@@ -122,7 +125,7 @@ def place_lower_bound(scale: str) -> dict:
     }
 
 
-TAU_D_GRID = (0.003, 0.005, 0.008, 0.011, 0.015, 0.016, 0.018, 0.020, 0.025, 0.030)
+TAU_D_GRID = (0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.010, 0.012, 0.015)
 
 
 def tau_d_sensitivity(scale: str) -> list[tuple[float, float, int, int]]:
@@ -138,7 +141,51 @@ def tau_d_sensitivity(scale: str) -> list[tuple[float, float, int, int]]:
     return [(tau, *gate_composition(int(scale), tau_d=tau)) for tau in TAU_D_GRID]
 
 
+def propose(scale: str) -> dict:
+    """Apply both placement rules of Sec. 3.4 to the validation data.
+
+    Lower bound: tau_d <= min_i (d_i - 2 s_i) over the matched-channel points
+    (block s.d.). Upper bound: mean + 2 x per-codeword s.d. at the strongest
+    matched point (p_bit = 5e-3), the granularity the RTL gates at. The
+    per-codeword s.d. is the ``drift_score_cw_sd`` field written by the
+    replay, measured on the full 100,000-codeword validation stream.
+    """
+    matched = [row for name, row in _rows(os.path.join(CALIB, f"val_{scale}_*.json"))
+               if _channel(name, scale) == "matched"]
+    weak = [row for name, row in _rows(os.path.join(CALIB, f"val_{scale}_*.json"))
+            if _channel(name, scale) == "weak"]
+    lower_limit = min(r["drift_score"] - 2 * r["drift_score_sd"] for r in matched)
+    strongest = [r for r in matched if abs(r["p_bit"] - 5e-3) < 1e-9]
+    upper_candidates = [r["drift_score"] + 2 * r["drift_score_cw_sd"] for r in strongest]
+    return {
+        "scale": scale,
+        "matched_d_min": min(r["drift_score"] for r in matched),
+        "matched_d_min_sd": min(matched, key=lambda r: r["drift_score"])["drift_score_sd"],
+        "matched_d_max": max(r["drift_score"] for r in matched),
+        "weak_d_max": max(r["drift_score"] for r in weak),
+        "lower_limit": lower_limit,
+        "upper_mean": [r["drift_score"] for r in strongest],
+        "upper_cw_sd": [r["drift_score_cw_sd"] for r in strongest],
+        "upper_block_sd": [r["drift_score_sd"] for r in strongest],
+        "upper_candidates": upper_candidates,
+        "upper_limit": max(upper_candidates),
+        "deployed": BAND[scale],
+    }
+
+
 def main() -> None:
+    if "--propose" in sys.argv:
+        for scale in ("1024", "256"):
+            r = propose(scale)
+            print(f"=== scale {scale} (Eq. 7 scale) ===")
+            print(f"  matched d: {r['matched_d_min']:.4f} (sd {r['matched_d_min_sd']:.4f}) .. {r['matched_d_max']:.4f}")
+            print(f"  weak d max: {r['weak_d_max']:.4f}")
+            print(f"  lower rule  min_i(d_i - 2 s_i) = {r['lower_limit']:.4f}   -> deployed tau_d = {r['deployed'][0]}")
+            for m, sc, sb, c in zip(r['upper_mean'], r['upper_cw_sd'], r['upper_block_sd'], r['upper_candidates']):
+                print(f"  upper rule  mean {m:.5f} + 2 x cw sd {sc:.5f} = {c:.4f} (block sd {sb:.5f})")
+            print(f"  upper limit max = {r['upper_limit']:.4f}   -> deployed tau_d_max = {r['deployed'][1]}")
+            print()
+        return
     for scale in ("1024", "256"):
         r = place_lower_bound(scale)
         print(f"=== scale {r['scale']}: {r['n_points']} points, "

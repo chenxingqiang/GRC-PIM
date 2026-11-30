@@ -25,10 +25,10 @@ Deployed thresholds:
 
 | Scale | τ_d | τ_d^max | τ_g |
 |-------|-----|---------|-----|
-| 1024-symbol, rate 16/17 | 0.011 | 0.038 | 0.6 |
-| 256-symbol, rate 8/9 | 0.005 | 0.045 | 0.6 |
+| 1024-symbol, rate 16/17 | 0.004 | 0.021 | 0.6 |
+| 256-symbol, rate 8/9 | 0.002 | 0.025 | 0.6 |
 
-The drift band was placed on held-out validation streams (evaluation seeds 101–103). τ_g is a fixed design value.
+The drift score is the consecutive-cycle bit-disagreement rate of Eq. (7) in the manuscript, the one definition shared by `global_drift_score`, the RTL `DRIFT_DETECTOR_CODEWORD` and its Python model (checked under every cycle permutation by `tests/test_cosim.py::test_drift_score_python_rtl_permutations`). The drift band was placed on held-out validation streams (evaluation seeds 101–103) with `results/revision_n100k/calib/place_thresholds.py --propose`. τ_g is a fixed design value.
 
 ## Results at a glance
 
@@ -214,7 +214,7 @@ python3 -m pim_predecoder.experiments.gemv \
   --matrix_info 1024 --matrix_rate 16_17 \
   --train_steps 600 --train_batch 48 --seed 1 \
   --n_codewords 2000 --p_bits 5e-3 \
-  --drift_score_threshold 0.011 --drift_score_max 0.038 --model_gate_threshold 0.6 \
+  --drift_score_threshold 0.004 --drift_score_max 0.021 --model_gate_threshold 0.6 \
   --out_json E2_1024_s1_check.json --label E2_check
 ```
 

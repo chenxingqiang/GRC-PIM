@@ -27,10 +27,13 @@ WBP_CALIB = N100K / "wbp" / "calib"
 WBP_FORMAL = N100K / "wbp"
 LINEAR_FORMAL = N100K / "linear"
 
-# Gate thresholds in force for the reported results. Keep in sync with
-# sn-article.tex (Table tab:design, Sec. 2.3, Sec. 4.3).
-GATE = {"tau_d_1024": 0.011, "tau_d_256": 0.005,
-        "tau_d_max_1024": 0.038, "tau_d_max_256": 0.045,
+# Gate thresholds in force for the reported results, on the Eq. (7)
+# consecutive-cycle disagreement scale shared by the manuscript, the Python
+# evaluation and the RTL. Placed by results/revision_n100k/calib/
+# place_thresholds.py --propose on the replayed held-out validation streams.
+# Keep in sync with sn-article.tex (Table tab:design, Sec. 2.3, Sec. 4.3).
+GATE = {"tau_d_1024": 0.004, "tau_d_256": 0.002,
+        "tau_d_max_1024": 0.021, "tau_d_max_256": 0.025,
         "tau_g": 0.6}
 
 # Synthesis and simulation inputs for the released hardware comparison.
@@ -584,3 +587,40 @@ def row_at_p(rows: list[AggregatedRow], p_bit: float) -> AggregatedRow:
         if abs(row.p_bit - p_bit) < 1e-12:
             return row
     raise KeyError(p_bit)
+
+
+# ---------------------------------------------------------------------------
+# Single-read baseline (experiments/single_read.py): the reference scheme's
+# one-read likelihood against the paired four-read B' on the same codewords.
+# ---------------------------------------------------------------------------
+SINGLE_READ = N100K / "single_read"
+
+
+def single_read_summary(scale: int, seeds: tuple[int, ...] = (1, 2, 3)) -> list[dict]:
+    """Per-p_bit mean/s.d. over seeds of the T=1 and paired T=4 B' rates.
+
+    ``metric`` is BER at the 1024-symbol scale and SER at the 256-symbol
+    scale, as in the main tables. ``ratio`` is the mean of the per-seed
+    T1/T4 ratios (how much worse the single-read scheme is).
+    """
+    metric = "BER" if scale == 1024 else "SER"
+    by_p: dict[float, list[dict]] = {}
+    for seed in seeds:
+        blob = _load(SINGLE_READ / f"single_read_{scale}_s{seed}.json")
+        for row in blob["rows"]:
+            by_p.setdefault(row["p_bit"], []).append(row)
+    out = []
+    for p, rows in sorted(by_p.items(), reverse=True):
+        t1 = [r[f"T1_post_{metric}"] for r in rows]
+        t4 = [r[f"T4_Bp_post_{metric}"] for r in rows]
+        raw = [r["T1_raw_read_BER"] for r in rows]
+        ratios = [a / b if b > 0 else float("inf") for a, b in zip(t1, t4)]
+        m1, s1 = _mean_std(t1)
+        m4, s4 = _mean_std(t4)
+        out.append(dict(p_bit=p, metric=metric, n_seeds=len(rows),
+                        n_codewords=rows[0]["n_codewords_eval"],
+                        raw_read_BER=_mean_std(raw)[0],
+                        T1_mean=m1, T1_std=s1, T4_mean=m4, T4_std=s4,
+                        ratio_mean=_mean_std(ratios)[0],
+                        ratio_std=_mean_std(ratios)[1]))
+    return out

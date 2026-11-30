@@ -53,7 +53,7 @@
       "GEMV_raw_symbol": 0.056270726102941176,
       "GEMV_raw_BER": 0.040992164522058824,
       "GEMV_gate": 0.967349362373352,
-      "drift_score": 0.02874531801789999,
+      "drift_score": 0.019173207720588233,
       "column_persistence": 0.16717034280300141,
       "row_burst": 0.0794633626907696,
       "syndrome_instability": 0.5818877615849177,
@@ -64,9 +64,30 @@
       "n_codewords_eval": 20000,
       "n_blocks": 10,
       "eval_chunk": 2000,
-      "drift_score_sd": 8.25801313493802e-05,
+      "drift_score_sd": 5.253424711491742e-05,
       "drift_out_of_band_frac": 0.0,
       "drift_score_blocks": [
+        0.0191653,
+        0.0191379,
+        0.0191876,
+        0.0192043,
+        0.0192847,
+        0.0191405,
+        0.0190973,
+        0.0191858,
+        0.019127,
+        0.0192017
+      ],
+      "composite_drift_sd": 0.00032084314904967496,
+      "Bp_symbol_errors": 2709289,
+      "Bp_bit_errors": 3285192,
+      "GEMV_symbol_errors": 2086041,
+      "GEMV_bit_errors": 2630762,
+      "Affine_post": 0.12280321691176471,
+      "Affine_post_BER": 0.0746354549632353,
+      "Affine_iters": 3.0,
+      "drift_score_legacy_var4": 0.02874531801789999,
+      "drift_score_blocks_legacy_var4": [
         0.028752,
         0.028652,
         0.028749,
@@ -78,14 +99,18 @@
         0.02869,
         0.028772
       ],
-      "composite_drift_sd": 0.00032084314904967496,
-      "Bp_symbol_errors": 2709289,
-      "Bp_bit_errors": 3285192,
-      "GEMV_symbol_errors": 2086041,
-      "GEMV_bit_errors": 2630762,
-      "Affine_post": 0.12280321691176471,
-      "Affine_post_BER": 0.0746354549632353,
-      "Affine_iters": 3.0
+      "drift_score_cw_sd": 0.0029955114695499833,
+      "drift_score_cw_min": 0.009191176470588236,
+      "drift_score_cw_max": 0.0314031862745098,
+      "drift_score_cw_q01": 0.012714460784313725,
+      "drift_score_cw_q99": 0.02665441176470588
     }
-  ]
+  ],
+  "drift_score_definition": "eq7_consecutive_cycle_disagreement",
+  "drift_score_replay": {
+    "verified_against_legacy_var4": true,
+    "max_abs_err": 0.0,
+    "stream_seed": 1,
+    "block": 2000
+  }
 }
