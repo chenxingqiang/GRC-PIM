@@ -22,7 +22,8 @@ module tb_drift_stream;
     reg [N_BITS-1:0] cur_bits = 0;
     wire [15:0] score;
     reg [N_BITS-1:0] rows [0:N_CW*N_ROWS-1];
-    reg [1023:0] path;
+    // 512 bytes: a truncated +rows path would silently leave `rows` at zero.
+    reg [8*512-1:0] path;
     integer cw, r;
 
     always #5 clk = ~clk;

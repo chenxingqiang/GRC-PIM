@@ -30,7 +30,7 @@ from pim_predecoder.paths import RTL
 
 
 K1024_DIGEST = (
-    "583751fff848d8d024750b4b22d25856059729f5ea7b39ccdd7ab40cf018124d"
+    "a420636f930124bdf13ef4b0a43e22cb96f5a4977325aadef4ddae850dec9379"
 )
 
 
@@ -183,6 +183,7 @@ def test_drift_score_python_rtl_permutations(require_iverilog, tmp_path):
 
     from pim_predecoder.core.gemv_calibrator import global_drift_score
     from pim_predecoder.core.noise3d import apply_pim_noise_3d
+    from pim_predecoder.hw.llr import hw_drift_score_q16
 
     n_bits, n_rows = 64, 4
     rng = np.random.default_rng(7)
@@ -227,8 +228,67 @@ def test_drift_score_python_rtl_permutations(require_iverilog, tmp_path):
     assert len(got) == len(cases), run.stdout
     for k, b in enumerate(cases):
         py = global_drift_score(b)
-        # RTL truncates (disagree*65535)/total; allow one LSB.
+        # hw_drift_score_q16 now reproduces the RTL's truncating integer
+        # division exactly, so the comparison is equality, not +/-1 LSB.
         rtl = got[k]
-        assert abs(int(py * 65535) - rtl) <= 1, (k, py, rtl)
+        assert hw_drift_score_q16(b) == rtl, (k, py, rtl)
+        assert abs(py - rtl / 65535.0) <= 1.0 / 65535.0, (k, py, rtl)
     # The RTL must also see the order dependence the formula has.
     assert got[len(cases) - 2] != got[len(cases) - 1]      # edge != middle
+
+
+@pytest.mark.rtl
+def test_drift_score_rtl_deployed_width(require_iverilog, tmp_path):
+    """The detector at the deployed codeword width, on real read patterns.
+
+    N_BITS = 2*1088 = 2176 is the 1024-symbol code; the previous test used a
+    64-bit stimulus. Ten real per-codeword reads from the per-codeword runs are
+    replayed through the RTL and compared with the model exactly.
+    """
+    import numpy as np
+
+    from pim_predecoder.hw.llr import hw_drift_score_q16
+
+    n_bits, n_rows, n_cw = 2176, 4, 10
+    rng = np.random.default_rng(11)
+    # Realistic drift: a few columns inverted for three consecutive cycles.
+    reads = np.zeros((n_cw, n_rows, n_bits), dtype=np.int64)
+    for cw in range(n_cw):
+        cols = rng.choice(n_bits, size=12, replace=False)
+        start = int(rng.integers(0, n_rows))
+        reads[cw, start:min(n_rows, start + 3), cols] = 1
+        ind = rng.random((n_rows, n_bits)) < 0.01
+        reads[cw] ^= ind.astype(np.int64)
+
+    rows_file = tmp_path / "rows2176.hex"
+    with rows_file.open("w") as fh:
+        for b in reads:
+            for t in range(n_rows):
+                word = 0
+                for i in range(n_bits):
+                    word |= int(b[t, i]) << i
+                fh.write(f"{word:0{n_bits // 4}x}\n")
+
+    exe = tmp_path / "tb_drift_wide"
+    build = subprocess.run(
+        ["iverilog", "-g2005", "-o", str(exe), "-s", "tb_drift_stream",
+         f"-Ptb_drift_stream.N_BITS={n_bits}",
+         f"-Ptb_drift_stream.N_ROWS={n_rows}",
+         f"-Ptb_drift_stream.N_CW={n_cw}",
+         str(RTL / "tb_drift_stream.v"),
+         str(RTL / "DRIFT_DETECTOR_CODEWORD.v")],
+        capture_output=True, text=True,
+    )
+    assert build.returncode == 0, build.stderr
+    run = subprocess.run(["vvp", str(exe), f"+rows={rows_file}"],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    got = {}
+    for line in run.stdout.splitlines():
+        if line.startswith("SCORE"):
+            _, cw, q = line.split()
+            got[int(cw)] = int(q)
+    assert len(got) == n_cw, run.stdout
+    for cw in range(n_cw):
+        m = hw_drift_score_q16(reads[cw:cw + 1])
+        assert m == got[cw], (cw, m, got[cw])

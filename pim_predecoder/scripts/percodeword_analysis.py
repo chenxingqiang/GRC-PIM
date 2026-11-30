@@ -44,10 +44,11 @@ def _rate(x: np.ndarray, denom: int) -> float:
 
 
 def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
-                  tau_d: float, tau_max: float, tau_g: float) -> dict:
+                  tau_d: float, tau_max: float, tau_g: float,
+                  stream_use: bool | None = None) -> dict:
     g = lambda k: z[f"{tag}/{k}"]  # noqa: E731
-    bp, ug, sel = g("bp_bit"), g("ug_bit"), g("sel_bit")
-    bp_s, ug_s, sel_s = g("bp_sym"), g("ug_sym"), g("sel_sym")
+    bp, ug, sel, t1 = g("bp_bit"), g("ug_bit"), g("sel_bit"), g("t1_bit")
+    bp_s, ug_s, sel_s, t1_s = g("bp_sym"), g("ug_sym"), g("sel_sym"), g("t1_sym")
     drift, q16, gate = g("drift"), g("drift_q16"), g("gate")
     blk_use, cw_use = g("blk_use"), g("cw_use")
     n = bp.shape[0]
@@ -64,8 +65,14 @@ def analyse_point(z: np.lib.npyio.NpzFile, tag: str, n_bits: int, n_sym: int,
     rtl_drift_ok = (q16 >= td_q) & (q16 <= tm_q)
     near = (np.abs(q16 - td_q) <= 1) | (np.abs(q16 - tm_q) <= 1)
 
+    # Stream-level decision: the one the published table took for this whole
+    # seed x p_bit (from the archive), applied to the decoded prefix.
+    stream_dep = np.where(bool(stream_use), ug, bp) if stream_use is not None else deployed_blk
+    stream_dep_s = np.where(bool(stream_use), ug_s, bp_s) if stream_use is not None else np.where(blk_use, ug_s, bp_s)
     out = dict(
         n_codewords=int(n),
+        single_read_BER=_rate(t1, tot_bits), single_read_SER=_rate(t1_s, tot_sym),
+        stream_gated_BER=_rate(stream_dep, tot_bits), stream_gated_SER=_rate(stream_dep_s, tot_sym),
         Bp_BER=_rate(bp, tot_bits), ungated_BER=_rate(ug, tot_bits),
         block_gated_BER=_rate(deployed_blk, tot_bits),
         percw_gated_BER=_rate(sel, tot_bits),
@@ -126,9 +133,11 @@ def main(argv=None) -> None:
             n_sym = meta["n_symbols"]
             for p in meta["p_bits"]:
                 tag = f"p{p:.0e}"
+                srow = next((x for x in meta["summary"] if x["p_bit"] == p), {})
                 r = analyse_point(z, tag, 2 * n_sym, n_sym,
                                   meta["drift_score_threshold"], meta["drift_score_max"],
-                                  meta["model_gate_threshold"])
+                                  meta["model_gate_threshold"],
+                                  stream_use=srow.get("archive_use_gemv"))
                 r["seed"] = meta["seed"]
                 per_point.setdefault(p, []).append(r)
         if not per_point:
@@ -140,6 +149,7 @@ def main(argv=None) -> None:
                 return (stats.mean(v), stats.stdev(v) if len(v) > 1 else 0.0) if v else (float("nan"), 0.0)
             keys = ("Bp_BER", "ungated_BER", "block_gated_BER", "percw_gated_BER",
                     "Bp_SER", "ungated_SER", "block_gated_SER", "percw_gated_SER",
+                    "single_read_BER", "single_read_SER", "stream_gated_BER", "stream_gated_SER",
                     "coverage_block", "coverage_percw", "frac_beneficial", "frac_harmful",
                     "frac_neutral", "false_rejection", "harmful_leakage",
                     "frac_cw_degraded", "frac_cw_improved", "sel_vs_posthoc_agree",
@@ -155,6 +165,11 @@ def main(argv=None) -> None:
             a["gain_block_seeds"] = [r[f"Bp_{metric}"] / r[f"block_gated_{metric}"] if r[f"block_gated_{metric}"] > 0 else float("inf") for r in rows]
             a["gain_percw_seeds"] = [r[f"Bp_{metric}"] / r[f"percw_gated_{metric}"] if r[f"percw_gated_{metric}"] > 0 else float("inf") for r in rows]
             a["gain_ungated_seeds"] = [r[f"Bp_{metric}"] / r[f"ungated_{metric}"] if r[f"ungated_{metric}"] > 0 else float("inf") for r in rows]
+            a["gain_stream_seeds"] = [r[f"Bp_{metric}"] / r[f"stream_gated_{metric}"] if r[f"stream_gated_{metric}"] > 0 else float("inf") for r in rows]
+            # Paired single-read ratios on the same reads.
+            a["t1_over_bp_seeds"] = [r[f"single_read_{metric}"] / r[f"Bp_{metric}"] if r[f"Bp_{metric}"] > 0 else float("inf") for r in rows]
+            a["t1_over_percw_seeds"] = [r[f"single_read_{metric}"] / r[f"percw_gated_{metric}"] if r[f"percw_gated_{metric}"] > 0 else float("inf") for r in rows]
+            a["t1_over_stream_seeds"] = [r[f"single_read_{metric}"] / r[f"stream_gated_{metric}"] if r[f"stream_gated_{metric}"] > 0 else float("inf") for r in rows]
             # risk-coverage averaged over seeds
             rc = []
             for i, tg in enumerate(TAU_G_GRID):
@@ -174,9 +189,9 @@ def main(argv=None) -> None:
         (d / f"summary_{scale}.json").write_text(json.dumps(agg, indent=2) + "\n")
         metric = "BER" if scale == 1024 else "SER"
         print(f"=== {scale}-symbol ({metric}), {len(files)} seeds x 10,000 codewords ===")
-        print("p_bit   B'        ungated   block-gate percw-gate | cov(blk) cov(cw) | P(rej|ben) P(acc|harm) | worst+bits degraded% | py=rtl")
+        print("p_bit   T=1       B'        ungated   stream    block     percw   | cov(blk) cov(cw) | P(rej|ben) P(acc|harm) | worst+bits degraded% | py=rtl")
         for p, a in agg.items():
-            print(f"{p:>6}  {a[f'Bp_{metric}'][0]:.3e} {a[f'ungated_{metric}'][0]:.3e} {a[f'block_gated_{metric}'][0]:.3e}  {a[f'percw_gated_{metric}'][0]:.3e} | "
+            print(f"{p:>6}  {a[f'single_read_{metric}'][0]:.3e} {a[f'Bp_{metric}'][0]:.3e} {a[f'ungated_{metric}'][0]:.3e} {a[f'stream_gated_{metric}'][0]:.3e} {a[f'block_gated_{metric}'][0]:.3e} {a[f'percw_gated_{metric}'][0]:.3e} | "
                   f"{a['coverage_block'][0]:.3f}   {a['coverage_percw'][0]:.3f} | "
                   f"{a['false_rejection'][0]:.3f}      {a['harmful_leakage'][0]:.3f}      | "
                   f"{a['worst_cw_excess_bits_max']:>4d}      {100*a['frac_cw_degraded'][0]:.2f}%   | {a['py_rtl_drift_agree'][0]:.4f}")

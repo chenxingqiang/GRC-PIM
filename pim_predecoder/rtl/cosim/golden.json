@@ -700,7 +700,7 @@
     }
   ],
   "batch_row": {
-    "drift_q16": 38229,
+    "drift_q16": 38228,
     "gate_mean_q16": 42434,
     "use_gemv": false
   }

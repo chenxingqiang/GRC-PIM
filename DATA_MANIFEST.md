@@ -45,8 +45,7 @@ Older and smaller runs carry a subset of these fields. The manuscript reports BE
 |---------|-------|
 | 1024-symbol sweep, deployed thresholds | `revision_n100k/recal/E2_1024_s{1..10}_n100k_td011.json` |
 | 256-symbol sweep, deployed thresholds | `revision_n100k/recal/E2_256_s{1..10}_n100k_td005.json` |
-| Per-codeword gate evaluation (10 seeds × 5 p_bit × 10,000 codewords, both scales) | `revision_n100k/percodeword/pc_{1024,256}_s{1..10}.npz` + `.json`, `summary.json` |
-| Single-read (T=1) reference against paired four-read B′ (3 seeds × 20,000) | `revision_n100k/single_read/single_read_{1024,256}_s{1,2,3}.json` |
+| Per-codeword gate evaluation on the first 10,000 codewords of each published E2 stream (10 seeds × 5 p_bit, both scales); each decoded codeword carries B′, ungated, per-codeword-gated and single-read (cycle 0, T=1) error counts on the same reads | `revision_n100k/percodeword/pc_{1024,256}_s{1..10}.npz` + `.json`, `summary.json`, `summary_{1024,256}.json` |
 | Synthesis at the deployed codeword sizes | `pim_predecoder/rtl/synth_scale/synth_n{8,32,128,288,1088}.json` |
 
 The `td011` / `td005` suffixes are the file names the runs were archived under and are kept as stable identifiers. Every file carries `drift_score_definition = "eq7_consecutive_cycle_disagreement"`: the drift scores were re-derived on the manuscript's Eq. (7) from the archived read streams (`scripts/replay_drift_eq7.py`, which checks each replay against the stored value before writing; the superseded `4·var` value is retained as `drift_score_legacy_var4`), and the band in force is the one recorded in `drift_score_threshold` / `drift_score_max` of each file (0.004–0.021 and 0.002–0.025), applied by `scripts/regate_results.py`. No gate decision of a reported experiment changed.

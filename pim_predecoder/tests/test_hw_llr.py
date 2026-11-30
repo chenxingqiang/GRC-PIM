@@ -47,6 +47,18 @@ def test_hw_drift_score_q16():
     assert hw_drift_score_q16(identical) == 0
     flip = np.array([[[0, 0, 0, 0], [1, 1, 1, 1]]], dtype=np.int8)
     assert hw_drift_score_q16(flip) == 65535
+    # Truncating integer division, as in DRIFT_DETECTOR_CODEWORD.v: one
+    # disagreeing pair out of two compared positions is 32767.5 -> 32767,
+    # whereas rounding would give 32768.
+    one_of_two = np.array([[[0, 0], [1, 0]]], dtype=np.int8)
+    assert hw_drift_score_q16(one_of_two) == 32767
+    # One third is 21845.0 exactly; two thirds truncates from 43690.0.
+    # one disagreeing pair out of three compares: 21845 exactly.
+    one_of_three = np.array([[[0], [0], [1], [1]]], dtype=np.int8)
+    assert hw_drift_score_q16(one_of_three) == 21845
+    # two disagreeing pairs out of three: 43690 exactly.
+    two_of_three = np.array([[[0], [1], [0], [0]]], dtype=np.int8)
+    assert hw_drift_score_q16(two_of_three) == 43690
 
 
 def test_init_llr_from_adc_hw_shape(rng):

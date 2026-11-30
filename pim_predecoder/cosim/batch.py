@@ -189,7 +189,7 @@ def compare_logs(golden_path: Path, rtl_path: Path, *, accum_tol: int = 0) -> di
         parts = rtl_batch.split()
         gb = golden["batch_row"]
         r_drift, r_gate, r_use = int(parts[1]), int(parts[2]), int(parts[3])
-        if abs(r_drift - gb["drift_q16"]) > 1:
+        if r_drift != gb["drift_q16"]:   # model is now bit-exact
             errors.append(f"drift rtl={r_drift} py={gb['drift_q16']}")
         if r_gate != gb["gate_mean_q16"]:
             errors.append(f"gate_mean rtl={r_gate} py={gb['gate_mean_q16']}")

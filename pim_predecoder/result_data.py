@@ -17,6 +17,7 @@ __all__ = (
     "WbpCalibPoint", "aggregate_1024_e2", "aggregate_256_e2", "e5_admitted",
     "e5_gate_points", "gate_composition", "gate_scenarios", "inference_accuracy",
     "linear_formal", "row_at_p", "wbp_calibration", "wbp_formal",
+    "PERCODEWORD", "PERCODEWORD_SEEDS", "percodeword_meta", "single_read_summary",
 )
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -590,37 +591,58 @@ def row_at_p(rows: list[AggregatedRow], p_bit: float) -> AggregatedRow:
 
 
 # ---------------------------------------------------------------------------
-# Single-read baseline (experiments/single_read.py): the reference scheme's
-# one-read likelihood against the paired four-read B' on the same codewords.
+# Single-read reference, paired on the same reads (experiments/percodeword.py):
+# cycle 0 of every decoded four-read codeword is also decoded on its own with
+# the reference scheme's one-read likelihood, so T=1, four-read B', the
+# ungated calibrator and the gated outputs share one noise realisation.
 # ---------------------------------------------------------------------------
-SINGLE_READ = N100K / "single_read"
+PERCODEWORD = N100K / "percodeword"
+PERCODEWORD_SEEDS = tuple(range(1, 11))
 
 
-def single_read_summary(scale: int, seeds: tuple[int, ...] = (1, 2, 3)) -> list[dict]:
-    """Per-p_bit mean/s.d. over seeds of the T=1 and paired T=4 B' rates.
+def percodeword_meta(scale: int, seed: int) -> dict:
+    """The per-run metadata JSON written next to ``pc_{scale}_s{seed}.npz``."""
+    return _load(PERCODEWORD / f"pc_{scale}_s{seed}.json")
+
+
+def single_read_summary(scale: int,
+                        seeds: tuple[int, ...] = PERCODEWORD_SEEDS) -> list[dict]:
+    """Per-p_bit mean/s.d. over seeds of the paired T=1, B', ungated and gated rates.
 
     ``metric`` is BER at the 1024-symbol scale and SER at the 256-symbol
-    scale, as in the main tables. ``ratio`` is the mean of the per-seed
-    T1/T4 ratios (how much worse the single-read scheme is).
+    scale, as in the main tables. Ratios are means of per-seed ratios on the
+    same codewords: ``ratio`` is T1/B' (what four reads are worth),
+    ``ratio_percw`` is T1 over the per-codeword-gated GRC-PIM output and
+    ``ratio_stream`` is T1 over the output under the published stream-level
+    decision (the whole chain against the single-read scheme).
     """
     metric = "BER" if scale == 1024 else "SER"
     by_p: dict[float, list[dict]] = {}
     for seed in seeds:
-        blob = _load(SINGLE_READ / f"single_read_{scale}_s{seed}.json")
-        for row in blob["rows"]:
+        for row in percodeword_meta(scale, seed)["summary"]:
             by_p.setdefault(row["p_bit"], []).append(row)
     out = []
     for p, rows in sorted(by_p.items(), reverse=True):
-        t1 = [r[f"T1_post_{metric}"] for r in rows]
-        t4 = [r[f"T4_Bp_post_{metric}"] for r in rows]
-        raw = [r["T1_raw_read_BER"] for r in rows]
-        ratios = [a / b if b > 0 else float("inf") for a, b in zip(t1, t4)]
-        m1, s1 = _mean_std(t1)
-        m4, s4 = _mean_std(t4)
+        t1 = [r[f"single_read_{metric}"] for r in rows]
+        bp = [r[f"Bp_post_{metric}"] for r in rows]
+        ug = [r[f"ungated_{metric}"] for r in rows]
+        cw = [r[f"percw_gated_{metric}"] for r in rows]
+        # The published decision for the seed x p_bit, applied to the prefix.
+        stream = [u if r["archive_use_gemv"] else b
+                  for r, u, b in zip(rows, ug, bp)]
+
+        def _ratios(num, den):
+            return _mean_std([a / b if b > 0 else float("inf")
+                              for a, b in zip(num, den)])
+
         out.append(dict(p_bit=p, metric=metric, n_seeds=len(rows),
-                        n_codewords=rows[0]["n_codewords_eval"],
-                        raw_read_BER=_mean_std(raw)[0],
-                        T1_mean=m1, T1_std=s1, T4_mean=m4, T4_std=s4,
-                        ratio_mean=_mean_std(ratios)[0],
-                        ratio_std=_mean_std(ratios)[1]))
+                        n_codewords=rows[0]["n_decoded"],
+                        T1_mean=_mean_std(t1)[0], T1_std=_mean_std(t1)[1],
+                        T4_mean=_mean_std(bp)[0], T4_std=_mean_std(bp)[1],
+                        ungated_mean=_mean_std(ug)[0], ungated_std=_mean_std(ug)[1],
+                        percw_mean=_mean_std(cw)[0], percw_std=_mean_std(cw)[1],
+                        stream_mean=_mean_std(stream)[0], stream_std=_mean_std(stream)[1],
+                        ratio_mean=_ratios(t1, bp)[0], ratio_std=_ratios(t1, bp)[1],
+                        ratio_percw_mean=_ratios(t1, cw)[0], ratio_percw_std=_ratios(t1, cw)[1],
+                        ratio_stream_mean=_ratios(t1, stream)[0], ratio_stream_std=_ratios(t1, stream)[1]))
     return out

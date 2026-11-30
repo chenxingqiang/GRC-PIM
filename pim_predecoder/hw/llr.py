@@ -91,7 +91,16 @@ def soft_llr_product_hw(
 
 
 def hw_drift_score_q16(noisy_bits_3d: np.ndarray) -> int:
-    """Global drift score in Q16 (0..65535 ≈ 0..1), matching DRIFT_DETECTOR.v."""
+    """Global drift score in Q16 (0..65535), bit-exact with DRIFT_DETECTOR_CODEWORD.v.
+
+    The RTL accumulates ``disagree`` (consecutive-cycle bit mismatches) and
+    ``total`` (compared bit positions) as integers and publishes
+    ``(disagree * 65535) / total`` with Verilog integer division, i.e. the
+    quotient is *truncated*, not rounded. This model reproduces that integer
+    arithmetic exactly, so a Python decision against a Q16 threshold is the
+    decision the hardware takes. (An earlier version rounded instead of
+    truncating and could sit one LSB above the RTL at exact half-way values.)
+    """
     if noisy_bits_3d.shape[1] < 2:
         return 0
     disagree = 0
@@ -102,8 +111,7 @@ def hw_drift_score_q16(noisy_bits_3d: np.ndarray) -> int:
         total += xor.size
     if total == 0:
         return 0
-    frac = disagree / total
-    return int(round(min(1.0, frac) * 65535))
+    return (disagree * 65535) // total
 
 
 def int8_to_llr3(v: int) -> int:

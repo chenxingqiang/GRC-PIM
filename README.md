@@ -43,6 +43,8 @@ Read these with their limits:
 
 - **The gate has an in-distribution cost.** Over the five-point p_bit sweep it admits 46 of 50 seed × operating-point combinations at the 1024-symbol scale and 38 of 50 at the 256-symbol scale. A rejected combination returns B′ (gain exactly 1). Averaged over the sweep, the deployed gain is 1.79 ± 0.20× and 1.85 ± 0.45×; with both gates forced open it is 1.86 ± 0.09× and 2.12 ± 0.08×, and the calibrator improves on B′ at all 100 combinations.
 - **Under mismatch (E5, i.i.d.-trained model on strong drift)** the acceptance gate rejects the correction at every tested point and the output equals B′. Ungated, the mismatched model costs 2.1–4.1% in SER at the 256-symbol scale for p_bit ≥ 10⁻³ and is neutral at the 1024-symbol scale.
+- **The gate decision granularity does not change the outcome.** The published tables take one decision per seed and operating point; the RTL decides per codeword. Replaying the first 10,000 codewords of every published E2 stream with a per-codeword gate (`results/revision_n100k/percodeword/`) gives deployed rates within 1.3% of the block-gated rates at the 1024-symbol scale, and within 0.3% at the 256-symbol scale except at p_bit ≥ 3×10⁻³ (up to ±9%). No codeword in that sample leaves the gated decoder with more than 11 excess bit errors over B′. Within the drift band, P(accept | harmful) equals P(accept): the acceptance score does not separate harmful from beneficial corrections codeword by codeword, so it is an acceptance score, not a confidence.
+- **Four reads cost four reads.** Against the single-read likelihood of the reference decoder on the same reads, B′ alone is worth 1.8–2.1× (1024 BER) and 5.1–10.4× (256 SER); the whole chain is 3.8 ± 0.9× and 24 ± 16× at p_bit = 5×10⁻³, for 4× the readout time and energy.
 - **Simpler fusions fall short.** A per-cycle discount (ρ = 0.9) gains 1.03–1.04×, and a linear head on the same features recovers roughly half of the GEMV gain.
 - **The noise model is phenomenological**: bit-level injection with parameters chosen for order-of-magnitude consistency with published RRAM data, not fitted to devices.
 
@@ -67,6 +69,32 @@ Expected output:
 ```text
 1024 BER: gain 1.79x; gate open 10/10
 256 SER: gain 2.17x; gate open 10/10
+```
+
+The paired single-read reference (Table 4) and the per-codeword gate study (Table 6) read the same way, also from the standard library:
+
+```bash
+python3 - <<'PY'
+import json
+from pim_predecoder.result_data import PERCODEWORD, single_read_summary
+
+for scale in (1024, 256):
+    r = next(x for x in single_read_summary(scale) if abs(x["p_bit"] - 5e-3) < 1e-12)
+    print(f"{scale}: T=1 {r['T1_mean']:.2e}  B' {r['T4_mean']:.2e}  GRC-PIM {r['stream_mean']:.2e}"
+          f"  (T=1 / GRC-PIM per seed {r['ratio_stream_mean']:.1f} +- {r['ratio_stream_std']:.1f}x)")
+    a = json.loads((PERCODEWORD / f"summary_{scale}.json").read_text())["5e-03"]
+    print(f"      per-codeword gate: coverage {a['coverage_percw'][0]:.3f}, "
+          f"P(accept|harmful) {a['harmful_leakage'][0]:.3f}, worst +{a['worst_cw_excess_bits_max']} bits")
+PY
+```
+
+Expected output:
+
+```text
+1024: T=1 8.10e-03  B' 4.14e-03  GRC-PIM 2.28e-03  (T=1 / GRC-PIM per seed 3.8 +- 0.9x)
+      per-codeword gate: coverage 0.995, P(accept|harmful) 0.991, worst +8 bits
+256: T=1 1.28e-02  B' 2.04e-03  GRC-PIM 8.96e-04  (T=1 / GRC-PIM per seed 24.0 +- 16.4x)
+      per-codeword gate: coverage 0.924, P(accept|harmful) 0.929, worst +8 bits
 ```
 
 ## Install
