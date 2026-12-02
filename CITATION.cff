@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software or the accompanying result data, please cite it as below."
 type: software
-title: "GRC-PIM: drift-gated GEMV-reusing residual calibration for soft-decision error correction in processing-in-memory"
+title: "GRC-PIM: gated residual calibration of multi-cycle soft information for error correction in processing-in-memory"
 abstract: >-
   Simulation code, RTL and result data for a reliability-gated calibration stack
   for RRAM processing-in-memory readout. The package contains a multi-cycle B'

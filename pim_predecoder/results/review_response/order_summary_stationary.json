@@ -1,0 +1,54 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "codewords_per_seed": 4000,
+  "forward": {
+    "deployed": {
+      "gain": 1.4532726074196096,
+      "gain_sd": 0.08121550268764229,
+      "per_seed": [
+        1.537,
+        1.449,
+        1.374
+      ]
+    },
+    "raw": {
+      "gain": 1.7203583775099867,
+      "gain_sd": 0.09969790294140007,
+      "per_seed": [
+        1.834,
+        1.65,
+        1.676
+      ]
+    },
+    "tie_prior_error_bprime": 0.33322368421052634,
+    "tie_prior_error_deployed": 0.3338390092879257,
+    "tie_prior_error_raw": 0.333359133126935
+  },
+  "reversed": {
+    "deployed": {
+      "gain": 1.4532726074196096,
+      "gain_sd": 0.08121550268764229,
+      "per_seed": [
+        1.537,
+        1.449,
+        1.374
+      ]
+    },
+    "raw": {
+      "gain": 1.7217823073152334,
+      "gain_sd": 0.09810652079769391,
+      "per_seed": [
+        1.834,
+        1.654,
+        1.678
+      ]
+    },
+    "tie_prior_error_bprime": 0.33322368421052634,
+    "tie_prior_error_deployed": 0.3338390092879257,
+    "tie_prior_error_raw": 0.333719040247678
+  }
+}

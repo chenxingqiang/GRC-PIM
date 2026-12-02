@@ -12,7 +12,7 @@ import glob
 import json
 import math
 import sys
-from statistics import mean, pstdev
+from statistics import mean, stdev
 
 
 def sci(x: float) -> str:
@@ -40,7 +40,7 @@ def main(pattern: str) -> None:
                for d in per_seed]
         gains = [b / n for b, n in zip(bp, nbp) if n > 0]
         all_gains += gains
-        gm, gs = mean(gains), (pstdev(gains) if len(gains) > 1 else 0.0)
+        gm, gs = mean(gains), (stdev(gains) if len(gains) > 1 else 0.0)
         print(f"${p:g}$ & {sci(mean(bp))} & {sci(mean(nbp))} & "
               f"${gm:.2f}\\pm{gs:.2f}\\times$ \\\\")
     print(f"% overall gain mean={mean(all_gains):.3f} "
@@ -53,7 +53,7 @@ def main(pattern: str) -> None:
     nbp5 = [next(r for r in d["rows"] if r["p_bit"] == p5)["NBP_post_BER"]
             for d in per_seed]
     g5 = [b / n for b, n in zip(bp5, nbp5)]
-    print(f"% @5e-3: gain mean={mean(g5):.3f} s.d.={pstdev(g5):.3f} "
+    print(f"% @5e-3: gain mean={mean(g5):.3f} s.d.={stdev(g5):.3f} "
           f"per-seed={[round(x, 3) for x in g5]}")
 
 

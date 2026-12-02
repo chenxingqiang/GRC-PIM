@@ -116,3 +116,56 @@ def test_conductance_rtn_is_multilevel(rng):
     pairs = out.reshape(256, 6, 8, 2)
     syms = pairs[..., 0] * 2 + pairs[..., 1]
     assert len(np.unique(syms)) >= 3
+
+
+def _drift_patterns(pre_window: bool, n_trials: int = 200) -> dict[str, int]:
+    """Covered-read patterns of drifted bit columns, drift only (T=4, K=3)."""
+    counts: dict[str, int] = {}
+    clean = np.zeros((1, 1000), dtype=np.int64)
+    for seed in range(n_trials):
+        out = apply_pim_noise_3d(
+            clean, n_cycles=4, p_indep=0.0, p_drift=5e-3, drift_persist=3,
+            p_row_burst=0.0, rng=np.random.default_rng(seed),
+            drift_pre_window=pre_window)[0]
+        for col in np.where(out.any(axis=0))[0]:
+            key = "".join(str(v) for v in out[:, col])
+            counts[key] = counts.get(key, 0) + 1
+    return counts
+
+
+def test_drift_default_never_in_progress_at_first_read():
+    """Default channel: a drift covering read 0 always started at read 0."""
+    counts = _drift_patterns(pre_window=False)
+    total = sum(counts.values())
+    single = {k: v for k, v in counts.items() if k in ("1110", "0111", "0011", "0001")}
+    assert sum(single.values()) > 0.98 * total
+    # A single event cannot produce a pattern truncated at the start of the
+    # window; the few that appear come from two events overlapping on one
+    # column (their XOR), so they stay far below the stationary channel's
+    # one-in-three share.
+    early = counts.get("1000", 0) + counts.get("1100", 0)
+    assert early < 0.005 * total
+    stationary = _drift_patterns(pre_window=True)
+    early_stat = stationary.get("1000", 0) + stationary.get("1100", 0)
+    assert early_stat > 0.25 * sum(stationary.values())
+
+
+def test_drift_pre_window_is_reversal_symmetric():
+    """Stationary channel: patterns and their mirror images are equally likely."""
+    counts = _drift_patterns(pre_window=True)
+    total = sum(counts.values())
+    for a, b in (("1000", "0001"), ("1100", "0011"), ("1110", "0111")):
+        na, nb = counts.get(a, 0), counts.get(b, 0)
+        assert na > 0.12 * total and nb > 0.12 * total
+        assert abs(na - nb) < 0.15 * (na + nb)
+
+
+def test_drift_pre_window_default_stream_unchanged():
+    """The flag off must reproduce the pre-existing random stream exactly."""
+    sym = np.random.default_rng(3).integers(0, 3, size=(8, 64))
+    kwargs = dict(n_cycles=4, p_indep=5e-3, p_drift=5e-3, drift_persist=3,
+                  p_row_burst=5e-3)
+    a = apply_pim_noise_3d(sym, rng=np.random.default_rng(5), **kwargs)
+    b = apply_pim_noise_3d(sym, rng=np.random.default_rng(5),
+                           drift_pre_window=False, **kwargs)
+    assert np.array_equal(a, b)

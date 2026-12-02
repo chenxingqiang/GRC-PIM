@@ -128,6 +128,8 @@ def _train_or_load_gemv(
     residual_l2: float = 1e-2,
     raw_bits: bool = False,
     train_persist: tuple[int, ...] = (3,),
+    train_pre_window: bool = False,
+    extra: str | None = None,
 ) -> GEMVResidualCalibrator:
     tag = (
         f"gemv_{matrix_tag}_T{n_cycles}_d{p_drift:.0e}_b{p_row_burst:.0e}_"
@@ -139,12 +141,17 @@ def _train_or_load_gemv(
         tag += f"_c{clip:g}_l{residual_l2:g}"
     if raw_bits:
         tag += "_raw"
+    if extra is not None:
+        tag += f"_x{extra}"
     if tuple(train_persist) != (3,):
         tag += "_p" + "-".join(str(k) for k in train_persist)
+    if train_pre_window:
+        tag += "_pre"
     path = CACHE_DIR / f"{tag}.pt"
     model = GEMVResidualCalibrator(
         hidden=hidden, clip=clip,
-        raw_bit_cycles=n_cycles if raw_bits else 0).to(device)
+        raw_bit_cycles=n_cycles if raw_bits else 0,
+        extra=extra).to(device)
     if path.exists() and not force_train:
         model.load_state_dict(torch.load(path, map_location=device))
         print(f"[cache] loaded GEMV model from {path}")
@@ -159,6 +166,8 @@ def _train_or_load_gemv(
         clip=clip, residual_l2=residual_l2,
         device=device, seed=seed,
         raw_bits=raw_bits, drift_persist_choices=tuple(train_persist),
+        drift_pre_window=train_pre_window,
+        extra=extra,
     )
     torch.save(model.state_dict(), path)
     print(f"[train] saved {path}  ({time.time() - t0:.1f}s)")
@@ -260,6 +269,8 @@ def evaluate(
     drift_score_max: float | None = None,
     wbp_rho: float | None = None,
     drift_persist: int = 3,
+    llr_p_factor: float = 1.0,
+    drift_pre_window: bool = False,
 ) -> list[dict]:
     """Evaluate every pipeline over ``n_codewords`` codewords per noise level.
 
@@ -297,7 +308,10 @@ def evaluate(
     ``drift_score_threshold`` and ``drift_score_max`` form a *band*, not a
     floor. The lower bound asks whether multi-cycle evidence exists at all;
     the upper bound asks whether the impairment is still within the strength
-    the calibrator was calibrated for. Without the upper bound an arbitrarily
+    the calibrator was calibrated for. ``llr_p_factor`` scales the flip rate
+    the receiver assumes (B', majority, affine, calibrator features alike)
+    while the channel keeps flipping at ``p``; 1.0 is the matched receiver.
+    Without the upper bound an arbitrarily
     severe channel passes the drift gate, and the model-confidence gate does
     not catch it: on the conductance-domain channel the mean gate score stays
     near 0.9 even where the residual makes the error rate worse.
@@ -347,8 +361,13 @@ def evaluate(
                     clean, n_cycles=n_cycles, p_indep=p,
                     p_drift=test_p_drift, drift_persist=drift_persist,
                     p_row_burst=test_p_row_burst, rng=rng,
+                    drift_pre_window=drift_pre_window,
                 )
                 p_eff = p_llr = p
+                if llr_p_factor != 1.0:
+                    # Receiver-side rate mismatch: the channel flips at p,
+                    # every likelihood is built from llr_p_factor * p.
+                    p_llr = min(max(p * llr_p_factor, 1e-9), 0.5 - 1e-9)
             p_effs.append(p_eff)
 
             # --- uncorrected readout reference: the rate every corrected
@@ -515,6 +534,9 @@ def evaluate(
             row["Wbp_post"] = wbp_acc.ser
             row["Wbp_post_BER"] = wbp_acc.ber
             row["Wbp_iters"] = wbp_acc.iters
+        if llr_p_factor != 1.0:
+            row["llr_p_factor"] = llr_p_factor
+            row["p_llr"] = p_llr
         rows.append(row)
 
         # Build summary line
@@ -621,6 +643,24 @@ def main() -> None:
     ap.add_argument("--drift_persist", type=int, default=3,
                     help="Cycles one drift event holds its column in the "
                          "synthetic channel.")
+    ap.add_argument("--drift_pre_window", action="store_true",
+                    help="Evaluate on the stationary synthetic channel: a "
+                         "drift event may already be in progress at the first "
+                         "read (start drawn from [-(K-1), T) instead of "
+                         "[0, T)).")
+    ap.add_argument("--train_drift_pre_window", action="store_true",
+                    help="Train the GEMV calibrator on the stationary "
+                         "synthetic channel (cached under a '_pre' tag).")
+    ap.add_argument("--extra_features", choices=["capacity", "timing"],
+                    default=None,
+                    help="Ablation block appended to the 13 features: "
+                         "'capacity' adds eight order-invariant columns of the "
+                         "same width as the raw reads, 'timing' the adjacent-"
+                         "cycle transition indicators.")
+    ap.add_argument("--llr_p_factor", type=float, default=1.0,
+                    help="Receiver-side flip-rate mismatch on the synthetic "
+                         "channel: likelihoods are built from this factor "
+                         "times the true p_bit. 1.0 is the matched receiver.")
     ap.add_argument("--force_train", action="store_true")
     ap.add_argument("--channel", choices=["synthetic", "conductance", "aihwkit"],
                     default="synthetic",
@@ -703,6 +743,8 @@ def main() -> None:
             clip=args.clip, residual_l2=args.residual_lambda,
             raw_bits=args.raw_bit_features,
             train_persist=tuple(args.train_drift_persist),
+            train_pre_window=args.train_drift_pre_window,
+            extra=args.extra_features,
         )
 
     affine_model = _train_or_load_affine(
@@ -751,6 +793,8 @@ def main() -> None:
         composite_drift_threshold=args.composite_drift_threshold,
         wbp_rho=args.wbp_rho,
         drift_persist=args.drift_persist,
+        llr_p_factor=args.llr_p_factor,
+        drift_pre_window=args.drift_pre_window,
         affine_model=affine_model,
         eval_chunk=args.eval_chunk,
         channel=args.channel,
@@ -789,6 +833,10 @@ def main() -> None:
             model_gate_threshold=args.model_gate_threshold,
             wbp_rho=args.wbp_rho,
             drift_persist=args.drift_persist,
+            llr_p_factor=args.llr_p_factor,
+            drift_pre_window=args.drift_pre_window,
+            train_drift_pre_window=args.train_drift_pre_window,
+            extra_features=args.extra_features,
             rows=rows,
         ), f, indent=2)
     print(f"wrote {args.out_json}")

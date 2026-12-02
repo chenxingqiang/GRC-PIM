@@ -1,0 +1,23 @@
+{
+  "n_symbols": 128,
+  "logic_area_um2_ng45": 32631.55,
+  "logic_cells": 24283,
+  "logic_flops": 1265,
+  "logic_flop_area_um2_ng45": 6463.6,
+  "unmapped_memories": [
+    "accum_mem",
+    "anchor_mem",
+    "feat_mem",
+    "gemv_mem",
+    "sym_gate_mem"
+  ],
+  "buffer_bits_per_symbol": {
+    "accum_mem": 36,
+    "anchor_mem": 24,
+    "feat_mem": 104,
+    "gemv_mem": 24,
+    "sym_gate_mem": 16
+  },
+  "buffer_bits_all": 26112,
+  "buffer_bits_without_feature_word": 12800
+}

@@ -19,6 +19,14 @@ from .noise3d import apply_pim_noise_3d
 
 GEMV_FEATURES = 13
 
+EXTRA_FEATURE_KINDS = ("capacity", "timing")
+EXTRA_FEATURE_WIDTH = {"capacity": 8, "timing": 6}
+
+
+def extra_feature_count(kind: str | None) -> int:
+    """Width of the optional extra feature block (0 when ``kind`` is None)."""
+    return 0 if kind is None else EXTRA_FEATURE_WIDTH[kind]
+
 
 def global_drift_score(noisy_bits_3d: np.ndarray) -> float:
     """Global temporal-disagreement score, Eq. (7) of the manuscript.
@@ -207,13 +215,23 @@ def weighted_soft_llr_product(noisy_bits_3d: np.ndarray, p_bit: float,
 
 def build_gemv_features(noisy_bits_3d: np.ndarray,
                         p_bit: float,
-                        raw_bits: bool = False) -> tuple[np.ndarray, np.ndarray]:
+                        raw_bits: bool = False,
+                        extra: str | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Build compact per-symbol features for the residual calibrator.
 
     The 13 default features are all invariant to the order of the T reads,
     so they cannot express *when* a column disagreed -- which is where drift
     persistence lives. ``raw_bits=True`` appends the symbol's 2T reads in
     +-1 coding (column ``13 + 2t + b`` holds cycle ``t``, bit ``b``).
+
+    ``extra`` appends an eight- or six-column probe block for the ablation of
+    Sec. 2.2: ``"capacity"`` adds eight *order-invariant* columns of the same
+    total width as the raw reads (squared and cross terms of the per-bit mean
+    and disagreement, the squared entropy and the LLR norm), so a model with
+    them has the raw-read model's input width and parameter count but none of
+    its ordering information; ``"timing"`` adds the T-1 = 3 adjacent-cycle
+    transition indicators per bit, which say *where* the reads changed without
+    carrying the raw levels.
 
     Returns:
       features: (B, n, 13 [+ 2T]), for a shared per-symbol GEMV/MLP.
@@ -247,6 +265,21 @@ def build_gemv_features(noisy_bits_3d: np.ndarray,
     if raw_bits:
         seq = bits.transpose(0, 2, 1, 3).reshape(batch_size, n_symbols, 2 * n_cycles)
         parts.append(2.0 * seq - 1.0)
+    if extra is not None:
+        if extra == "capacity":
+            # four two-wide order-invariant terms -> eight columns, the
+            # same width as the raw-read block
+            parts.append(np.concatenate([
+                bit_mean ** 2, bit_disagree ** 2,
+                bit_mean * bit_disagree, np.abs(bit_mean - 0.5),
+            ], axis=-1))
+        elif extra == "timing":
+            # 2 bits x (T-1) adjacent transitions, in +-1 coding
+            trans = 2.0 * np.abs(np.diff(bits, axis=1)) - 1.0
+            parts.append(trans.transpose(0, 2, 1, 3).reshape(
+                batch_size, n_symbols, -1))
+        else:
+            raise ValueError(f"unknown extra feature block {extra!r}")
     features = np.concatenate(parts, axis=-1)
     return features.astype(np.float32), llr_bp.astype(np.float32)
 
@@ -260,11 +293,13 @@ class GEMVResidualCalibrator(nn.Module):
 
     def __init__(self, in_features: int | None = None,
                  hidden: int = 24, clip: float = 2.0,
-                 raw_bit_cycles: int = 0):
+                 raw_bit_cycles: int = 0, extra: str | None = None):
         super().__init__()
         if in_features is None:
-            in_features = GEMV_FEATURES + 2 * int(raw_bit_cycles)
+            in_features = (GEMV_FEATURES + 2 * int(raw_bit_cycles)
+                           + extra_feature_count(extra))
         self.raw_bits = raw_bit_cycles > 0
+        self.extra = extra
         self.fc1 = nn.Linear(in_features, hidden)
         self.fc2 = nn.Linear(hidden, GF)
         self.gate = nn.Linear(in_features, 1)
@@ -285,7 +320,8 @@ class GEMVResidualCalibrator(nn.Module):
         gates = []
         for start in range(0, noisy_bits_3d.shape[0], chunk):
             feats, llr_bp = build_gemv_features(noisy_bits_3d[start:start + chunk], p_bit,
-                                                raw_bits=self.raw_bits)
+                                                raw_bits=self.raw_bits,
+                                                extra=self.extra)
             x = torch.from_numpy(feats).to(device)
             anchor = torch.from_numpy(llr_bp).to(device)
             llr, gate = self.forward(x, anchor)
@@ -324,7 +360,8 @@ class GEMVResidualCalibrator(nn.Module):
         for start in range(0, noisy_bits_3d.shape[0], chunk):
             end = min(start + chunk, noisy_bits_3d.shape[0])
             feats, llr_bp = build_gemv_features(noisy_bits_3d[start:end], p_bit,
-                                                raw_bits=self.raw_bits)
+                                                raw_bits=self.raw_bits,
+                                                extra=self.extra)
             x = torch.from_numpy(feats).to(device)
             anchor = torch.from_numpy(llr_bp).to(device)
 
@@ -407,6 +444,8 @@ def make_training_batch_gemv(
     rng: np.random.Generator,
     drift_persist: int = 3,
     raw_bits: bool = False,
+    drift_pre_window: bool = False,
+    extra: str | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Build features, B' anchor, and clean GF(3) targets."""
     info = rng.integers(0, GF, size=(batch_size, G.shape[0]))
@@ -414,9 +453,10 @@ def make_training_batch_gemv(
     noisy_bits_3d = apply_pim_noise_3d(
         clean, n_cycles=n_cycles, p_indep=p_indep,
         p_drift=p_drift, p_row_burst=p_row_burst, rng=rng,
-        drift_persist=drift_persist,
+        drift_persist=drift_persist, drift_pre_window=drift_pre_window,
     )
-    features, llr_bp = build_gemv_features(noisy_bits_3d, p_indep, raw_bits=raw_bits)
+    features, llr_bp = build_gemv_features(noisy_bits_3d, p_indep, raw_bits=raw_bits,
+                                           extra=extra)
     return features, llr_bp, clean
 
 
@@ -527,6 +567,8 @@ def train_gemv_calibrator(
     log_every: int = 100,
     raw_bits: bool = False,
     drift_persist_choices: tuple[int, ...] = (3,),
+    drift_pre_window: bool = False,
+    extra: str | None = None,
 ) -> GEMVResidualCalibrator:
     """Train the residual calibrator.
 
@@ -541,13 +583,15 @@ def train_gemv_calibrator(
     ``raw_bits`` adds the order-carrying raw reads to the input, and each
     step draws the channel's drift persistence uniformly from
     ``drift_persist_choices``; the default ``(3,)`` is the original
-    single-structure training.
+    single-structure training. ``drift_pre_window`` trains on the stationary
+    channel (see ``apply_pim_noise_3d``).
     """
     rng = np.random.default_rng(seed)
     torch.manual_seed(seed)
     model = GEMVResidualCalibrator(
         hidden=hidden, clip=clip,
-        raw_bit_cycles=n_cycles if raw_bits else 0).to(device)
+        raw_bit_cycles=n_cycles if raw_bits else 0,
+        extra=extra).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     persists = tuple(int(k) for k in drift_persist_choices)
 
@@ -560,6 +604,7 @@ def train_gemv_calibrator(
             G, batch_size=batch, n_cycles=n_cycles, p_indep=p_bit,
             p_drift=p_drift, p_row_burst=p_row_burst, rng=rng,
             drift_persist=persist, raw_bits=raw_bits,
+            drift_pre_window=drift_pre_window, extra=extra,
         )
         x = torch.from_numpy(features).to(device)
         anchor = torch.from_numpy(llr_bp).to(device)

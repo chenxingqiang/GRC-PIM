@@ -3,7 +3,7 @@
 **Gated Residual Calibration for soft-decision error correction in RRAM processing-in-memory (PIM).**
 
 Public code, RTL and result data for the manuscript
-*GRC-PIM: Drift-Gated GEMV-Reusing Residual Calibration for Soft-Decision Error Correction in Processing-in-Memory*.
+*GRC-PIM: Gated Residual Calibration of Multi-Cycle Soft Information for Error Correction in Processing-in-Memory*.
 
 GRC-PIM results are simulations or synthesis-based projections, not measurements of fabricated GRC-PIM silicon. The decoder reference in Figure 5 is a published 40 nm measurement.
 
@@ -19,7 +19,7 @@ PIM readout (T = 4 cycles) → B′ soft-LLR product → gated GEMV residual →
 
 - **B′** fuses the T reads into a per-symbol log-likelihood vector. It needs no training and is the default path.
 - **GEMV residual calibrator**: a 425-parameter floating-point model (13 features per symbol) that adds a clipped correction to B′.
-- **Gate**: the correction is applied only when the temporal-disagreement (drift) score lies inside a calibrated band, τ_d ≤ d_global ≤ τ_d^max, **and** the mean acceptance score clears its threshold, ḡ ≥ τ_g. Otherwise the algorithm returns floating-point B′. The separate INT8 prototype returns an integer anchor at its output; the downstream ECC mux selects buffer priors when closed.
+- **Gate**: the correction is applied only when the temporal-disagreement (drift) score lies inside a calibrated band, τ_d ≤ d_global ≤ τ_d^max, **and** the mean acceptance score clears its threshold, ḡ ≥ τ_g. Otherwise the algorithm returns B′. In the fixed-point RTL a closed gate returns the integer anchor at the block output, and the downstream ECC mux selects the buffer priors.
 
 Deployed thresholds:
 
@@ -154,13 +154,17 @@ Ten-seed sweep at both code scales with the deployed thresholds. Filled squares 
 
 Data: [`revision_n100k/recal/`](pim_predecoder/results/revision_n100k/recal/). The [headline check](#check-the-published-numbers) reads these files.
 
-### Fig. 3: held-out calibration of cycle-discounted fusion
+### Fig. 3: read budget against the calibrator
 
-![Fig. 3: held-out cycle-discount calibration](figures/fig3.png)
+![Fig. 3: error rate against read depth, and calibrator gain against residual reach](figures/fig3.png)
 
-Weighting read cycle t by ρ^(t−1) is a one-parameter relaxation of the independence assumption behind B′ (ρ = 1 is B′). On held-out evaluation seeds 101–103 (10,000 codewords per point), the mean gain falls from 1.03× at ρ = 0.9 to 0.51× at ρ = 0.25 at the 1024-symbol scale, and from 1.04× to 0.24× at the 256-symbol scale. On the 100,000-codeword test sweep, ρ = 0.9 gains 1.034 ± 0.014× and 1.036 ± 0.045×.
+A drift event that inverts one bit of a column in k of the T reads moves the B′ margin between the stored symbol and the wrong one by L·(T − 2k), with L = ln((1−p)/p). B′ is right while k < T/2, tied at T/2 and wrong beyond it. On ten measured cells (1024 symbols, p_bit = 5×10⁻³, 20,000 codewords per seed, three seeds) the calibrator adds nothing where no event inverts a majority of the reads (gain 0.87–1.00×), and elsewhere its gain orders with the reach of the bounded residual: 1.25–1.30× at a reach of 0.23–0.25, 1.49–1.87× at 0.38, and 5.7 ± 0.6× at 0.76.
 
-Data: [held-out grid](pim_predecoder/results/revision_n100k/wbp/calib/). For the ten-seed test sweep, `wbp_formal()` reads dedicated WBP files where available and the WBP columns of the same-seed linear runs otherwise; see the [file index](DATA_MANIFEST.md).
+Two consequences. With drift that holds a column for three reads, as in the training channel, **six reads of B′ alone are about 17× more accurate than four reads with the calibrator**, at 1.5× the read cost. With drift that holds for five reads, more reads help B′ little and a calibrator trained on that channel keeps a 1.25–1.49× gain. The calibrator is worth its area when read depth is fixed or drift outlasts half the read window.
+
+Data and scripts: [`review_response/`](pim_predecoder/results/review_response/) (`run_grid.sh`, `run_grid_extra.sh`, `margin_analysis.py`). The same directory holds the robustness sweeps (receiver flip-rate mismatch, row-burst rate, drift persistence), the held-out acceptance screen and the calibrator variants. A variant that adds the raw reads to the features scores 3.22 ± 0.18× at four reads there, but that is an artefact of the simulated read window (drift events start inside it, so early reads are more reliable): with the read order reversed it gains 1.83 ± 0.12×, the same as the published 13-feature model (`order_diagnostic.py`). On a stationary channel, where a drift event may already be in progress at the first read (`--drift_pre_window`), models retrained on it gain 1.47 ± 0.04× (13 features) and 1.79 ± 0.07× (raw reads), and the raw-read gain does not change with read order (1.72 ± 0.10×); two probes (eight order-invariant columns of the same parameter count, 1.59 ± 0.07×; adjacent-cycle transition indicators, 1.65 ± 0.05×) lie between the 13-feature and raw-read models, so the advantage is shared between added capacity and the position of the changes (`run_stationary.sh`, `run_ablation.sh`).
+
+The held-out calibration of cycle-discounted fusion (Supplementary Fig. S2) is in [`revision_n100k/wbp/calib/`](pim_predecoder/results/revision_n100k/wbp/calib/): the mean gain falls from 1.03× at ρ = 0.9 to 0.51× at ρ = 0.25 at the 1024-symbol scale, and from 1.04× to 0.24× at the 256-symbol scale. On the 100,000-codeword test sweep, ρ = 0.9 gains 1.034 ± 0.014× and 1.036 ± 0.045×; `wbp_formal()` reads dedicated files where available and the columns of the same-seed linear runs otherwise.
 
 ### Fig. 4: gate behaviour across E1–E5
 

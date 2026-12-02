@@ -12,7 +12,7 @@ File numbers follow the manuscript.
 |------|---------|-----------------|
 | `fig1.png` | System architecture | Drawing, no data |
 | `fig2.png` | BER/SER under E2 strong drift, both code scales | `revision_n100k/recal/` |
-| `fig3.png` | Held-out calibration of cycle-discounted fusion | `revision_n100k/wbp/calib/` |
+| `fig3.png` | Read budget: error rate against read depth, calibrator gain against residual reach | `review_response/margin_summary.json` (from `grid/`, `persist/`) |
 | `fig4.png` | Gate behaviour across E1–E5 (single-seed diagnostic) | `paper1024_E{1..5}_gemv_gated.json` |
 | `fig5.png` | Hardware cost at two design points | `pim_predecoder/rtl/synth_area.json`, RTL cycle counts |
 | `fig6.png` | ResNet-18 CIFAR-10 accuracy translation | `inference_accuracy.json` |
@@ -48,14 +48,14 @@ Older and smaller runs carry a subset of these fields. The manuscript reports BE
 | Paired precision / prior-interface diagnostic (K=1024, seed 1, first E2 block, software BP; **not** ECC_TOP BER) | `revision_n100k/percodeword/paired_precision_diagnostic.json`, `pim_predecoder/scripts/paired_precision_diagnostic.py` |
 | Same comparison on the first block of every published E2 stream (10 seeds × 5 p_bit × 2 scales), legacy V1 prototype (`int8_*`) and the released V2 fixed-point datapath (`v2_*`) against floating point | `revision_n100k/percodeword/precision_sweep/pps_{1024,256}_s{1..10}.json`, `summary.json`; `scripts/paired_precision_sweep.py`, `scripts/paired_precision_summary.py` |
 | Per-codeword gate evaluation on the first 10,000 codewords of each published E2 stream (10 seeds × 5 p_bit, both scales); each decoded codeword carries B′, ungated, per-codeword-gated and single-read (cycle 0, T=1) error counts on the same reads | `revision_n100k/percodeword/pc_{1024,256}_s{1..10}.npz` + `.json`, `summary.json`, `summary_{1024,256}.json` |
-| Synthesis at the deployed codeword sizes | `pim_predecoder/rtl/synth_scale/synth_n{8,32,128,288,1088}.json` |
-
-The `td011` / `td005` suffixes are the file names the runs were archived under and are kept as stable identifiers. Every file carries `drift_score_definition = "eq7_consecutive_cycle_disagreement"`: the drift scores were re-derived on the manuscript's Eq. (7) from the archived read streams (`scripts/replay_drift_eq7.py`, which checks each replay against the stored value before writing; the superseded `4·var` value is retained as `drift_score_legacy_var4`), and the band in force is the one recorded in `drift_score_threshold` / `drift_score_max` of each file (0.004–0.021 and 0.002–0.025), applied by `scripts/regate_results.py`. No gate decision of a reported experiment changed.
+| Synthesis against codeword size, each with the minimal symbol-index width | `pim_predecoder/rtl/synth_scale/synth_n{8,32,128,288,1088}.json` |
 | Majority-vote and per-column scaling baselines | Columns of the two file sets above |
 | Cycle-discounted fusion, ρ = 0.9, test sweep | `revision_n100k/wbp/E2_{256,1024}_s{N}_n100k_rho09.json`; see note |
 | Linear head on the same 13 features, ungated | `revision_n100k/linear/E2_{256,1024}_s{1..10}_n100k_linear_ungated.json` |
 | Linear head, gated diagnostic (seeds 1–3) | `revision_n100k/linear/E2_{256,1024}_s{1..3}_n100k_linear.json` |
 | ResNet-18 accuracy translation | `inference_accuracy.json`, `inference_accuracy.csv` |
+
+The `td011` / `td005` suffixes are the file names the runs were archived under and are kept as stable identifiers. Every file carries `drift_score_definition = "eq7_consecutive_cycle_disagreement"`: the drift scores were re-derived on the manuscript's Eq. (7) from the archived read streams (`scripts/replay_drift_eq7.py`, which checks each replay against the stored value before writing; the superseded `4·var` value is retained as `drift_score_legacy_var4`), and the band in force is the one recorded in `drift_score_threshold` / `drift_score_max` of each file (0.004–0.021 and 0.002–0.025), applied by `scripts/regate_results.py`. No gate decision of a reported experiment changed.
 
 Note: dedicated ρ = 0.9 files exist for seeds 1–3 at the 1024-symbol scale and seeds 1–5 at the 256-symbol scale. For the other seeds there is no dedicated file: the discounted path is recorded in `revision_n100k/linear/E2_{scale}_s{N}_n100k_linear_ungated.json` as `Wbp_*` columns, with `wbp_rho` at the top level. `wbp_formal()` in `pim_predecoder/result_data.py` resolves the file for each seed.
 
@@ -68,7 +68,7 @@ Note: dedicated ρ = 0.9 files exist for seeds 1–3 at the 1024-symbol scale an
 | τ_g sensitivity | `revision_n100k/calib/tau_g_sensitivity.py`, `tau_g_sensitivity.json` |
 | Held-out cycle-discount grid (ρ ∈ {0.9, 0.75, 0.5, 0.25}) | `revision_n100k/wbp/calib/wbp_calib_{256,1024}_s{1..3}_rho*.json` |
 | Drift-score spread at per-codeword granularity | `revision_n100k/ood/granularity/` |
-| E1–E5 gate diagnostic (seed 1, 800 codewords, drift threshold 0.030) | `paper1024_E{1..5}_gemv_gated.json` |
+| E1–E5 gate diagnostic (seed 1, 800 codewords, drift threshold 0.015) | `paper1024_E{1..5}_gemv_gated.json` |
 | E5 with both gates forced open (3 seeds, both scales) | `revision_n100k/nogate/nogate_{256,1024}_s{1..3}.json`, `run_nogate.sh` |
 | Drift-rate sweep at the 1024-symbol scale (3 seeds) | `revision_n100k/drift_sweep/`, `run_drift_sweep.sh` |
 | Model seed × data-stream seed cross evaluation | `revision_n100k/crossed/`, `run_crossed.sh` |
@@ -80,6 +80,11 @@ Note: dedicated ρ = 0.9 files exist for seeds 1–3 at the 1024-symbol scale an
 |---------|--------|-------|
 | Decoder strength: 3, 8 and 15 BP iterations | 10,000 codewords per seed, seeds 1–3 | `decoder_strength/`, `run_decoder_strength.sh` |
 | Device-calibrated channel cross-check (needs `aihwkit`) | 20,000 codewords per seed, seeds 1–3 | `revision_n100k/ood/aihwkit/`, `run_aihwkit.sh` |
+| Neural belief-propagation decoder on the same B′ prior (800 training steps) | 20,000 codewords per seed, seeds 1–3 | `revision_n100k/nbp/neural_bp_{1024,256}_s{1..3}_st800.json`, `aggregate_nbp.py` |
+| Read-budget grid (T × drift persistence), receiver flip-rate and row-burst robustness, held-out acceptance screen | 20,000 codewords per seed, seeds 1–3 (screen: 4,000 codewords, seeds 1–10) | `review_response/{grid,pmis,persist,burst,screen}/`, `run_grid.sh`, `run_grid_extra.sh`, `run_robustness.sh`, `aggregate.py`, `margin_analysis.py`, `margin_summary.json` |
+| Calibrator variants against drift persistence (training across persistences; raw reads as features) | 20,000 codewords per seed, seeds 1–3 | `review_response/mixed/`, `run_mixed.sh`, `aggregate_mixed.py`, `mixed_summary.json` |
+| Read-order reversal and per-event-class errors for the raw-read variant (shows its extra gain is a read-window artefact) | 4,000 codewords per seed, seeds 1–3 | `review_response/order_diagnostic.py`, `order_diagnostic_s{1,2,3}.json`, `aggregate_order.py`, `order_summary.json` |
+| Stationary channel (drift start drawn from [−(K−1), T)): retrained 13-feature and raw-read models, transfer of the default-channel models, and the paired read-order check | 20,000 codewords per seed (check: 4,000), seeds 1–3 | `review_response/stationary/`, `run_stationary.sh`, `run_ablation.sh`, `aggregate_stationary.py`, `stationary_summary.json`, `order_diagnostic_stationary_s{1,2,3}.json`, `order_summary_stationary.json` |
 | Read-depth sweep, T = 2…6 | 2,000 codewords per seed, seeds 1–3 | `supplementary/tsweep/T{T}_s{S}.json`, `supplementary/tsweep_summary.json` |
 | Feature-group dropout | 2,000 codewords, seed 1 | `supplementary/feature_dropout_1024.json` |
 | Area-projection sensitivity | From synthesis output | `area_sensitivity/compute_area_sensitivity.py` |
@@ -102,7 +107,8 @@ Do not mix their values with the ten-seed results.
 
 | Content | Files |
 |---------|-------|
-| Synthesis area report and the script that produces it | `pim_predecoder/rtl/synth_area.json`, `pim_predecoder/rtl/run_synth.sh` |
+| Logic-only synthesis with the per-symbol buffers left as memory macros, and the buffer-cost summary (assumed bit area, no memory compiler) | `pim_predecoder/rtl/run_synth_mem.sh`, `synth_mem_report.py`, `synth_mem_summary.py`, `pim_predecoder/rtl/synth_mem/` |
+| Synthesis area report of the 8-symbol tile at the RTL's default parameters (4-bit symbol index: 22,435 cells; `synth_scale/synth_n8.json` uses a 3-bit index: 21,026 cells) and the script that produces both | `pim_predecoder/rtl/synth_area.json`, `pim_predecoder/rtl/run_synth.sh` |
 | Throughput testbenches (sequential and pipelined datapath) | `pim_predecoder/rtl/TestBench/GEMV_LANES_TB.v`, `GEMV_PIPE_TB.v` |
 | Exported INT8 weight ROMs | `pim_predecoder/rtl/Weights/*.hex`, `quant_meta.json` |
 | Cosimulation stimulus and golden vectors | `pim_predecoder/rtl/cosim*/` |

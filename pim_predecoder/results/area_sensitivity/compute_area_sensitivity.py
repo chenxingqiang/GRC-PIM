@@ -10,7 +10,7 @@ roughly with feature size (28/45 = 0.622), not with NAND2 area
 This script quantifies the resulting uncertainty over three axes:
   * placement utilisation u in {0.40, 0.60, 0.80};
   * cell-area uncertainty delta in {-20%, 0, +20%};
-  * sequential share s in {0.30, 0.40, 0.50} (measured: 39.9%),
+  * sequential share s in {0.30, 0.40, 0.50} (measured: 32.3%),
 and reports, for each cell, the Config B area (199 time-shared units) and the
 largest MAC array that still fits the 0.05 mm^2 budget.
 

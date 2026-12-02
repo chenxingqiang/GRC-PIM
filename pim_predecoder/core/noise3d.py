@@ -30,6 +30,7 @@ def apply_pim_noise_3d(
     drift_persist: int = 3,
     p_row_burst: float = 0.0,
     rng: np.random.Generator | None = None,
+    drift_pre_window: bool = False,
 ) -> np.ndarray:
     """Generate (B, T, 2*n) noisy bit reads.
 
@@ -41,6 +42,18 @@ def apply_pim_noise_3d(
                        flip during any cycle.
       drift_persist:   how many consecutive cycles a drift event lasts.
       p_row_burst:     per-row, per-cycle probability of a 1-bit burst.
+      drift_pre_window: where a drift event may start. ``False`` (default,
+                       the channel behind every archived result) draws the
+                       start inside the read window, ``[0, T)``; a drift is
+                       then never in progress at the first read, so early
+                       reads are wrong less often than late ones and a tie
+                       always has the early reads right. ``True`` draws the
+                       start from ``[-(K-1), T)``, i.e. the window is cut out
+                       of a stationary drift process: an event may already be
+                       in progress at the first read, and the covered-read
+                       patterns are symmetric under reversal of the read
+                       order. The event rate per start position is the same
+                       in both modes.
     """
     if rng is None:
         rng = np.random.default_rng()
@@ -54,7 +67,17 @@ def apply_pim_noise_3d(
 
     # 2) column drift: pick events (col, start_t) and flip that column
     #    in [start_t, start_t + drift_persist) cycles.
-    if p_drift > 0:
+    if p_drift > 0 and drift_pre_window:
+        lead = max(int(drift_persist) - 1, 0)
+        n_events = rng.binomial(2 * n * (n_cycles + lead), p_drift)
+        if n_events:
+            cols = rng.integers(0, 2 * n, size=n_events)
+            starts = rng.integers(-lead, n_cycles, size=n_events)
+            for c, s in zip(cols, starts):
+                begin = max(0, int(s))
+                end = min(n_cycles, int(s) + drift_persist)
+                out[:, begin:end, int(c)] ^= 1
+    elif p_drift > 0:
         n_events = rng.binomial(2 * n * n_cycles, p_drift)
         if n_events:
             cols = rng.integers(0, 2 * n, size=n_events)
