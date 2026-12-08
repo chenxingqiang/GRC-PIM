@@ -1,5 +1,5 @@
 {
-  "git_commit": "2f7c0c6726cf4eb063f9f95e6f3133d465cc1aca",
+  "git_commit": "d86de5c1c2011d28af24dfcf6b2295e841bb5544",
   "n_block_files": 9,
   "block_files": {
     "e6_original_K2_s1.json": "b618c2b21c3281a1f903396e48e7d98ea3d15c4840916bb8051a6db3ebb9fc87",
@@ -23,5 +23,5 @@
     "hist_vs_grc",
     "ordered_vs_hist"
   ],
-  "bootstrap_reps": 5000
+  "bootstrap_reps": 10000
 }

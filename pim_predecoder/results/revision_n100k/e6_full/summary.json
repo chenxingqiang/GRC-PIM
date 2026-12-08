@@ -62,19 +62,29 @@
     },
     "calibration": {
       "Bp": {
-        "nll_per_symbol": 0.1450356003617017
+        "nll_per_symbol": 0.1450356003617017,
+        "brier_per_symbol": 0.029631525391319493,
+        "ece_mean_15bin": null
       },
       "temperature": {
-        "nll_per_symbol": 0.050005216175705296
+        "nll_per_symbol": 0.050005216175705296,
+        "brier_per_symbol": 0.02663946278014869,
+        "ece_mean_15bin": null
       },
       "hist_lut": {
-        "nll_per_symbol": 0.033482582548692234
+        "nll_per_symbol": 0.033482582548692234,
+        "brier_per_symbol": 0.022309548412402236,
+        "ece_mean_15bin": null
       },
       "ordered_lut": {
-        "nll_per_symbol": 0.024161529804463577
+        "nll_per_symbol": 0.024161529804463577,
+        "brier_per_symbol": 0.016009908025144445,
+        "ece_mean_15bin": null
       },
       "grc": {
-        "nll_per_symbol": 0.09832193522707289
+        "nll_per_symbol": 0.09832193522707289,
+        "brier_per_symbol": 0.029884046559408826,
+        "ece_mean_15bin": null
       }
     },
     "seeds": [
@@ -155,19 +165,29 @@
     },
     "calibration": {
       "Bp": {
-        "nll_per_symbol": 0.15316815640015846
+        "nll_per_symbol": 0.15316815640015846,
+        "brier_per_symbol": 0.033348207823537264,
+        "ece_mean_15bin": null
       },
       "temperature": {
-        "nll_per_symbol": 0.055798468818786855
+        "nll_per_symbol": 0.055798468818786855,
+        "brier_per_symbol": 0.030357147249576954,
+        "ece_mean_15bin": null
       },
       "hist_lut": {
-        "nll_per_symbol": 0.041336012620178615
+        "nll_per_symbol": 0.041336012620178615,
+        "brier_per_symbol": 0.027071477575146486,
+        "ece_mean_15bin": null
       },
       "ordered_lut": {
-        "nll_per_symbol": 0.05999496162521711
+        "nll_per_symbol": 0.05999496162521711,
+        "brier_per_symbol": 0.03213209627772181,
+        "ece_mean_15bin": null
       },
       "grc": {
-        "nll_per_symbol": 0.10612901632221758
+        "nll_per_symbol": 0.10612901632221758,
+        "brier_per_symbol": 0.03387330521753026,
+        "ece_mean_15bin": null
       }
     },
     "seeds": [

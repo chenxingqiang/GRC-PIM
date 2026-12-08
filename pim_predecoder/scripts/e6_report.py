@@ -94,8 +94,15 @@ def main():
         calib = {}
         for m in METHODS:
             nll = sum(bern(d, m).sum() for d in seeds.values())
-            calib[m] = {"nll_per_symbol": nll / nsym}
-            calib_rows.append((f"{ch}_K{k}", m, nll / nsym))
+            brier = sum(b["methods"][m].get("brier_sum", 0.0)
+                        for d in seeds.values() for b in d["blocks"])
+            eces = [b["methods"][m]["ece"] for d in seeds.values()
+                    for b in d["blocks"] if "ece" in b["methods"][m]]
+            calib[m] = {"nll_per_symbol": nll / nsym,
+                        "brier_per_symbol": brier / nsym,
+                        "ece_mean_15bin": (sum(eces) / len(eces)) if eces else None}
+            calib_rows.append((f"{ch}_K{k}", m, nll / nsym, brier / nsym,
+                               (sum(eces) / len(eces)) if eces else ""))
         summary[f"{ch}_K{k}"] = {"bits": bits, "counts": err, "ber": {m: err[m] / bits for m in METHODS},
                                  "gain_vs_Bp": gain, "ci95": ci, "pairwise": pair,
                                  "calibration": calib, "seeds": sid, "n_seeds": len(sid), "n_blocks": sum(len(d["blocks"]) for d in seeds.values())}
@@ -125,7 +132,7 @@ def main():
     csv("per_seed.csv", ["cell", "seed", "method", "bit_errors", "n_bits", "ber"], per_seed_rows)
     csv("per_block.csv", ["cell", "seed", "block", "method", "bit_errors", "n_bits"], per_block_rows)
     csv("pairwise_comparison.csv", ["cell", "contrast", "ratio", "ci_lo", "ci_hi"], pair_rows)
-    csv("calibration_metrics.csv", ["cell", "method", "nll_per_symbol"], calib_rows)
+    csv("calibration_metrics.csv", ["cell", "method", "nll_per_symbol", "brier_per_symbol", "ece_mean_15bin"], calib_rows)
 
     for key, v in summary.items():
         g = "  ".join(f"{m}:{v['gain_vs_Bp'][m]:.2f}[{v['ci95'][m][0]:.2f},{v['ci95'][m][1]:.2f}]" for m in METHODS if m != "Bp")
