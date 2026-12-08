@@ -1,0 +1,101 @@
+{
+  "denominators": {
+    "coded_bits_per_channel": 2176000000,
+    "information_bits_per_channel": 2048000000,
+    "symbols_per_channel": 1088000000,
+    "codewords_per_channel": 1000000,
+    "note": "coded bits = seeds*codewords*N*2; information bits = seeds*codewords*K*2"
+  },
+  "full_scale": {
+    "original_K3": {
+      "seeds": 10,
+      "n_blocks": 500,
+      "bits": 2176000000.0,
+      "gain_hist": 4.488579711205945,
+      "gain_grc": 1.790154629883648,
+      "pair_hist_vs_grc": {
+        "ratio": 0.39882429299728034,
+        "ci": [
+          0.3809484862130976,
+          0.4177826051844284
+        ],
+        "A": "hist_lut",
+        "B": "grc"
+      }
+    },
+    "stationary_K3": {
+      "seeds": 10,
+      "n_blocks": 500,
+      "bits": 2176000000.0,
+      "gain_hist": 2.4210882842376753,
+      "gain_grc": 1.4558512278542202,
+      "pair_hist_vs_grc": {
+        "ratio": 0.6013209998711889,
+        "ci": [
+          0.5823265456354033,
+          0.6212850178916164
+        ],
+        "A": "hist_lut",
+        "B": "grc"
+      }
+    }
+  },
+  "matched_training": {
+    "original_K2": {
+      "gain_hist": 0.9683604985618408,
+      "gain_ordered": 2.4105011933174225,
+      "gain_grc": 0.974903474903475,
+      "pair_ordered_vs_hist": {
+        "ratio": 0.40172579098753597,
+        "ci": [
+          0.12905332250987453,
+          0.7413324679637148
+        ],
+        "A": "ordered_lut",
+        "B": "hist_lut"
+      }
+    },
+    "stationary_K2": {
+      "gain_hist": 0.8405207485760781,
+      "gain_ordered": 1.8091068301225919,
+      "gain_grc": 0.9810066476733144,
+      "pair_ordered_vs_hist": {
+        "ratio": 0.4646053702196908,
+        "ci": [
+          0.1834248458031644,
+          0.9123691464390741
+        ],
+        "A": "ordered_lut",
+        "B": "hist_lut"
+      }
+    },
+    "stationary_K3": {
+      "gain_hist": 2.3600708230496834,
+      "gain_ordered": 3.157433826828174,
+      "gain_grc": 1.411989406949683,
+      "pair_ordered_vs_hist": {
+        "ratio": 0.7474648567442859,
+        "ci": [
+          0.6736102170393145,
+          0.8175527539489658
+        ],
+        "A": "ordered_lut",
+        "B": "hist_lut"
+      }
+    }
+  },
+  "isolation": {
+    "lut_temperature_train": "independent original-channel K=3 draw, seed 909; applied unchanged to all test seeds",
+    "grc_checkpoint": "per-seed checkpoint gemv_..._seed{S}.pt for S=1..10; eval seeds 1..10",
+    "matched_diagnostic": "tables re-fitted on the test channel and persistence, independent training draws, seeds 1..3",
+    "test_seed_namespace": "1..10 (full), 1..3 (matched); training draws use separate rng seeds (909 / per-run offset)"
+  },
+  "calibration_fields": {
+    "full_scale": "NLL and Brier per block; ECE not present (blocks predate the ECE field)",
+    "matched": "NLL, Brier and 15-bin ECE per block"
+  },
+  "shas": {
+    "summary_full": "bc8ea357ef17a75fb0b552d56477ac07303bc31c471c8ae8f857659cfccbce2e",
+    "summary_matched": "e301a26b96a2227284c382ed151c1edf49b416ee4d813c761f2f5391d13756a7"
+  }
+}

@@ -1,0 +1,16 @@
+cell,method,nll_per_symbol
+original_K2,Bp,0.018051450572242493
+original_K2,temperature,0.016086647592895905
+original_K2,hist_lut,0.0161657709613106
+original_K2,ordered_lut,0.012155686353631458
+original_K2,grc,0.01757285616430944
+stationary_K2,Bp,0.017068531152904576
+stationary_K2,temperature,0.015625670775511136
+stationary_K2,hist_lut,0.015682102429371424
+stationary_K2,ordered_lut,0.011984711371130633
+stationary_K2,grc,0.016759132725938732
+stationary_K3,Bp,0.1548112064519171
+stationary_K3,temperature,0.05650858183984226
+stationary_K3,hist_lut,0.04144823300914848
+stationary_K3,ordered_lut,0.03848078559478947
+stationary_K3,grc,0.10646959630292696

@@ -1,0 +1,245 @@
+{
+  "config": {
+    "repo": "/Users/bytedance/cim-corection",
+    "scale": 1024,
+    "rate": "16_17",
+    "channel": "stationary",
+    "train_channel": "stationary",
+    "train_k": 3,
+    "test_k": 3,
+    "T": 4,
+    "p_bit": 0.005,
+    "p_drift": 0.005,
+    "p_row_burst": 0.005,
+    "bp_iters": 3,
+    "seed": 1,
+    "n_codewords": 5000,
+    "block_size": 1000,
+    "n_train": 8000,
+    "train_seed": 909,
+    "lut_alpha": 0.5,
+    "lut_min_count": 8,
+    "out": "pim_predecoder/results/revision_n100k/e6_final/matched/blocks/e6_stationary_K3_s1.json"
+  },
+  "beta": 0.24810126582278483,
+  "lut_alpha": 0.5,
+  "n_hist": 35,
+  "n_ordered": 256,
+  "blocks": [
+    {
+      "block": 0,
+      "n_codewords": 1000,
+      "n_bits": 2176000,
+      "n_symbols": 1088000,
+      "methods": {
+        "Bp": {
+          "bit_errors": 9176,
+          "symbol_errors": 9070,
+          "nll_sum": 158993.3307060653,
+          "brier_sum": 36286.10202563544,
+          "ece": 0.012736186955726717
+        },
+        "temperature": {
+          "bit_errors": 10118,
+          "symbol_errors": 10095,
+          "nll_sum": 60018.502077503035,
+          "brier_sum": 33172.49629758137,
+          "ece": 0.015132641669299535
+        },
+        "hist_lut": {
+          "bit_errors": 4253,
+          "symbol_errors": 4229,
+          "nll_sum": 43913.5014363556,
+          "brier_sum": 29620.337534316088,
+          "ece": 0.0026753674031180486
+        },
+        "ordered_lut": {
+          "bit_errors": 3137,
+          "symbol_errors": 3109,
+          "nll_sum": 39810.966704714854,
+          "brier_sum": 27504.03299234737,
+          "ece": 0.004152616584016082
+        },
+        "grc": {
+          "bit_errors": 6073,
+          "symbol_errors": 5991,
+          "nll_sum": 108028.30820307895,
+          "brier_sum": 37398.23020370687,
+          "ece": 0.015511455764446161
+        }
+      }
+    },
+    {
+      "block": 1,
+      "n_codewords": 1000,
+      "n_bits": 2176000,
+      "n_symbols": 1088000,
+      "methods": {
+        "Bp": {
+          "bit_errors": 8451,
+          "symbol_errors": 8373,
+          "nll_sum": 140299.16383027157,
+          "brier_sum": 33387.45929998624,
+          "ece": 0.010979602996150403
+        },
+        "temperature": {
+          "bit_errors": 8983,
+          "symbol_errors": 8950,
+          "nll_sum": 55986.11614528767,
+          "brier_sum": 30749.93914233619,
+          "ece": 0.013672991868926874
+        },
+        "hist_lut": {
+          "bit_errors": 3261,
+          "symbol_errors": 3250,
+          "nll_sum": 42195.77898174852,
+          "brier_sum": 28275.549998037204,
+          "ece": 0.0022869832797304474
+        },
+        "ordered_lut": {
+          "bit_errors": 2179,
+          "symbol_errors": 2172,
+          "nll_sum": 40033.83068858353,
+          "brier_sum": 27106.42020185173,
+          "ece": 0.003427871677504074
+        },
+        "grc": {
+          "bit_errors": 5226,
+          "symbol_errors": 5178,
+          "nll_sum": 96547.42328471338,
+          "brier_sum": 34589.48074622851,
+          "ece": 0.014045159637489781
+        }
+      }
+    },
+    {
+      "block": 2,
+      "n_codewords": 1000,
+      "n_bits": 2176000,
+      "n_symbols": 1088000,
+      "methods": {
+        "Bp": {
+          "bit_errors": 21155,
+          "symbol_errors": 19995,
+          "nll_sum": 216170.60062264767,
+          "brier_sum": 47377.87911149984,
+          "ece": 0.017469762212925496
+        },
+        "temperature": {
+          "bit_errors": 20228,
+          "symbol_errors": 19486,
+          "nll_sum": 75701.5798062765,
+          "brier_sum": 42859.010185454536,
+          "ece": 0.01927323729829857
+        },
+        "hist_lut": {
+          "bit_errors": 10107,
+          "symbol_errors": 9693,
+          "nll_sum": 51604.95998985903,
+          "brier_sum": 35399.90187733753,
+          "ece": 0.0059575464612092194
+        },
+        "ordered_lut": {
+          "bit_errors": 9032,
+          "symbol_errors": 8481,
+          "nll_sum": 50871.129076481106,
+          "brier_sum": 34458.06968017775,
+          "ece": 0.005877532081514113
+        },
+        "grc": {
+          "bit_errors": 16944,
+          "symbol_errors": 15987,
+          "nll_sum": 147532.50063108024,
+          "brier_sum": 48806.9964253476,
+          "ece": 0.020733231838135177
+        }
+      }
+    },
+    {
+      "block": 3,
+      "n_codewords": 1000,
+      "n_bits": 2176000,
+      "n_symbols": 1088000,
+      "methods": {
+        "Bp": {
+          "bit_errors": 4783,
+          "symbol_errors": 4733,
+          "nll_sum": 119026.17334517864,
+          "brier_sum": 28677.982423906004,
+          "ece": 0.009351593652384074
+        },
+        "temperature": {
+          "bit_errors": 5407,
+          "symbol_errors": 5386,
+          "nll_sum": 49628.36122371792,
+          "brier_sum": 26542.74184713245,
+          "ece": 0.012161386669476481
+        },
+        "hist_lut": {
+          "bit_errors": 1781,
+          "symbol_errors": 1771,
+          "nll_sum": 38941.26725640883,
+          "brier_sum": 25610.94202710502,
+          "ece": 0.003848098278401776
+        },
+        "ordered_lut": {
+          "bit_errors": 1778,
+          "symbol_errors": 1759,
+          "nll_sum": 38682.858652753195,
+          "brier_sum": 25367.128356900495,
+          "ece": 0.0031255651165402894
+        },
+        "grc": {
+          "bit_errors": 2691,
+          "symbol_errors": 2664,
+          "nll_sum": 82300.53180236646,
+          "brier_sum": 29818.327211328295,
+          "ece": 0.012085069316877563
+        }
+      }
+    },
+    {
+      "block": 4,
+      "n_codewords": 1000,
+      "n_bits": 2176000,
+      "n_symbols": 1088000,
+      "methods": {
+        "Bp": {
+          "bit_errors": 20752,
+          "symbol_errors": 19761,
+          "nll_sum": 222335.89443609,
+          "brier_sum": 47902.309740934405,
+          "ece": 0.017232886136755995
+        },
+        "temperature": {
+          "bit_errors": 20370,
+          "symbol_errors": 19613,
+          "nll_sum": 77931.81932704989,
+          "brier_sum": 43577.60477019615,
+          "ece": 0.01917415975377432
+        },
+        "hist_lut": {
+          "bit_errors": 11087,
+          "symbol_errors": 10664,
+          "nll_sum": 58553.07412561399,
+          "brier_sum": 36514.54978333697,
+          "ece": 0.003097437842064312
+        },
+        "ordered_lut": {
+          "bit_errors": 8125,
+          "symbol_errors": 7748,
+          "nll_sum": 51913.511314756004,
+          "brier_sum": 33275.694846391416,
+          "ece": 0.0057166505011674905
+        },
+        "grc": {
+          "bit_errors": 15953,
+          "symbol_errors": 15162,
+          "nll_sum": 152579.77307222033,
+          "brier_sum": 49116.02244126733,
+          "ece": 0.020434714342850966
+        }
+      }
+    }
+  ]
+}

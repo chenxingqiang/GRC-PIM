@@ -1,0 +1,22 @@
+{
+  "repo": "/Users/bytedance/cim-corection",
+  "scale": 1024,
+  "rate": "16_17",
+  "channel": "original",
+  "train_channel": "original",
+  "train_k": 2,
+  "test_k": 2,
+  "T": 4,
+  "p_bit": 0.005,
+  "p_drift": 0.005,
+  "p_row_burst": 0.005,
+  "bp_iters": 3,
+  "seed": 1,
+  "n_codewords": 5000,
+  "block_size": 1000,
+  "n_train": 8000,
+  "train_seed": 909,
+  "lut_alpha": 0.5,
+  "lut_min_count": 8,
+  "out": "pim_predecoder/results/revision_n100k/e6_final/matched/blocks/e6_original_K2_s1.json"
+}

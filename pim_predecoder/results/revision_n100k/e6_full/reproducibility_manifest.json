@@ -1,0 +1,38 @@
+{
+  "git_commit": "abdfe6e29eca3b2c25cddac568454660c14fc083",
+  "n_block_files": 20,
+  "block_files": {
+    "e6_original_K3_s1.json": "350aecb10086d3c06a36fdddf69f7594de5d115d9028afdc48021d2574090b5b",
+    "e6_original_K3_s10.json": "3e5994f238ef4bf9136dcb576190dc3fd7aaf4afb0b793294dc185bf823c0f6b",
+    "e6_original_K3_s2.json": "95ae856169d21914b8843e23dacfaa6d8f5a50f591fa56c64365405f93006d9f",
+    "e6_original_K3_s3.json": "20eed522a3e08e74a16fe28a487201ab453b4f8cfce47633e23bd2e7e0250213",
+    "e6_original_K3_s4.json": "e699264484b0f4821554f39cd34e62b6c8e850cba7d593d25dd93a49a31e7aa7",
+    "e6_original_K3_s5.json": "2d0690e49d6757c298a474ecfb166e9fbe4878ab31cf625367490a1d476f746f",
+    "e6_original_K3_s6.json": "86e21ddb252e09dd51ce0643e34789049c90f91894f91a2a639aa0531c58be26",
+    "e6_original_K3_s7.json": "128907acf99cb919f5a0aba8840a228013bb555775dd99a0d58ff3ae6db5482b",
+    "e6_original_K3_s8.json": "0fb3cada07dbd77bc665e4cdf14c0a1b1796adaaa775a4de877f8feb4f8dc066",
+    "e6_original_K3_s9.json": "2421ce3ff6aec6fcc16263d4edf52b9521f6a1e0c347cb0b843b9c646a5b53b1",
+    "e6_stationary_K3_s1.json": "fa637f703e860b5891562f33c0919e4471d898132953fe11d279bf3fc16ee37d",
+    "e6_stationary_K3_s10.json": "2e336e0aa979b2b017951c8dfad43b4cc9dd9672c4d16187e862f4cd602c6a95",
+    "e6_stationary_K3_s2.json": "3c82897b6e643d95a480fe47c1abc65e9d7a1cc7d75bce89e7db74e838a526fc",
+    "e6_stationary_K3_s3.json": "567d6d7fd5df1a9bb979c1e5cdb348a695f3af67ee799bda873f11ef811dc912",
+    "e6_stationary_K3_s4.json": "1c5c7d54c764f74d9e0fe0c11c7672e7cee289f85e2969be2002f908195e41ae",
+    "e6_stationary_K3_s5.json": "5a76f98d5ab066b7e918f202ad36b4c3c4950df40b22989deedb719af516c0ab",
+    "e6_stationary_K3_s6.json": "155e3d17bad8ddad7c67661305577698e9a2e63dbbe238fef9d8dbcd856fcafa",
+    "e6_stationary_K3_s7.json": "ec6e80b6de14307a82deb79cd4e1a0f05eab6d747651b676f00a4b461d30cb83",
+    "e6_stationary_K3_s8.json": "6123e025b90b5208abf954fd71363f1b084cb1598d746d160544350e9f6133c0",
+    "e6_stationary_K3_s9.json": "dbb0ffd39613256278a1c0febc2d647f12852f50acb672a6191283ec194718b8"
+  },
+  "methods": [
+    "Bp",
+    "temperature",
+    "hist_lut",
+    "ordered_lut",
+    "grc"
+  ],
+  "contrasts": [
+    "hist_vs_grc",
+    "ordered_vs_hist"
+  ],
+  "bootstrap_reps": 10000
+}

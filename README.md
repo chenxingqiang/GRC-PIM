@@ -296,3 +296,20 @@ Not included: the manuscript sources and PDFs, the manuscript plotting scripts, 
 Cite the GRC-PIM manuscript and this software; metadata is in [`CITATION.cff`](CITATION.cff). The project is released under the [MIT License](LICENSE).
 
 `deps/NBLDPC_PIM/` is redistributed unchanged from [NBLDPC_PIM](https://github.com/carabdis/NBLDPC_PIM) (Shi et al.); follow the upstream terms for that directory. CIFAR-10 and `aihwkit` are third-party and obtained separately.
+
+---
+
+## E6 — correlation-aware likelihood baselines
+
+Same multi-cycle reads, same GF(3) BP decoder; methods: B′, temperature-scaled B′, order-invariant histogram LUT (35 states), ordered LUT (256 states, hierarchical backoff), and the GRC residual with its external block gate off. Full headline: K=3, ten seeds, 10^5 codewords/seed (50 blocks of 2,000), original and stationary channels.
+
+```bash
+python3 -m pim_predecoder.experiments.e6_correlation_baselines \
+  --channel original --test-k 3 --seed 1 --n-codewords 100000 --block-size 2000 \
+  --out pim_predecoder/results/revision_n100k/e6_full/blocks/e6_original_K3_s1.json
+python3 -m pim_predecoder.scripts.e6_report \
+  --glob 'pim_predecoder/results/revision_n100k/e6_full/blocks/e6_*.json' \
+  --outdir pim_predecoder/results/revision_n100k/e6_full
+```
+
+Result (pooled integer counts, hierarchical paired bootstrap): original K=3 histogram LUT 4.49x [4.30,4.69] vs GRC 1.79x [1.75,1.84]; stationary 2.42x [2.35,2.50] vs 1.46x [1.43,1.48]. A matched-training diagnostic is under `revision_n100k/e6_final/matched/`; see `e6_final/consistency_audit.json` for denominators and isolation.

@@ -1,0 +1,27 @@
+{
+  "git_commit": "2f7c0c6726cf4eb063f9f95e6f3133d465cc1aca",
+  "n_block_files": 9,
+  "block_files": {
+    "e6_original_K2_s1.json": "b618c2b21c3281a1f903396e48e7d98ea3d15c4840916bb8051a6db3ebb9fc87",
+    "e6_original_K2_s2.json": "664214b1a75311e6f48b6b1764a8461cdbd35f4c14e2f8a5aefbfc8d18634794",
+    "e6_original_K2_s3.json": "1769af252d32191bf78f05a168d228a1def20ab3e8937619bd69ad3118d03c42",
+    "e6_stationary_K2_s1.json": "819c7c9827faebc209d906cd1038d7fe7c746c0fa9136110dbe76698f6d30cb5",
+    "e6_stationary_K2_s2.json": "63c33f0c8fecc4c917821008ad448ce9d60866e6a80bda6b6250c366ba78d0eb",
+    "e6_stationary_K2_s3.json": "40ce9f94e022fde3deed9f6a353b73c12fa92cf579148e866a38174533b927a4",
+    "e6_stationary_K3_s1.json": "275c25737c48a89bda9f4a1cc58742ba0d958121534168380385df4e5db19da4",
+    "e6_stationary_K3_s2.json": "1bb99628145c71a8092759baaca98f3750b9cedc3c8fe67a2462930d3d3f313f",
+    "e6_stationary_K3_s3.json": "8e00ccf0023dba371171c2e01996a265657256b1e7dba5665e9c780dd4b6db91"
+  },
+  "methods": [
+    "Bp",
+    "temperature",
+    "hist_lut",
+    "ordered_lut",
+    "grc"
+  ],
+  "contrasts": [
+    "hist_vs_grc",
+    "ordered_vs_hist"
+  ],
+  "bootstrap_reps": 5000
+}

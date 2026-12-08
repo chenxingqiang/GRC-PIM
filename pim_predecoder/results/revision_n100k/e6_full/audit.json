@@ -1,0 +1,81 @@
+{
+  "support": {
+    "hist_seen": 35,
+    "hist_total": 35,
+    "ordered_seen": 169,
+    "ordered_total": 256
+  },
+  "coverage": {
+    "origK3": {
+      "unseen_hist_frac": 0.0,
+      "unseen_order_frac": 1.1029411764705883e-05,
+      "order_err_unseen_share": 0.005763688760806916
+    },
+    "origK2": {
+      "unseen_hist_frac": 0.0,
+      "unseen_order_frac": 0.0003079044117647059,
+      "order_err_unseen_share": 0.03408230244887655
+    }
+  },
+  "scale_invariant": {
+    "origK3": true,
+    "statK2": true
+  },
+  "smoothing_origK3": {
+    "0.1": {
+      "hist_gain": 5.650069156293223,
+      "bits": 2176000
+    },
+    "0.5": {
+      "hist_gain": 5.650069156293223,
+      "bits": 2176000
+    },
+    "1.0": {
+      "hist_gain": 5.642265193370166,
+      "bits": 2176000
+    }
+  },
+  "toy_argmax_true_symbol_1": {
+    "all_correct": {
+      "bp_argmax": 1,
+      "hist_argmax": 1,
+      "order_argmax": 1
+    },
+    "three_one": {
+      "bp_argmax": 1,
+      "hist_argmax": 1,
+      "order_argmax": 1
+    },
+    "two_two": {
+      "bp_argmax": 0,
+      "hist_argmax": 2,
+      "order_argmax": 0
+    },
+    "all_wrong": {
+      "bp_argmax": 2,
+      "hist_argmax": 2,
+      "order_argmax": 2
+    }
+  },
+  "diagnostics": {
+    "ordered_backoff_frac(min_count=8)": 0.00016268382352941177,
+    "hist_unseen_frac": 0.0,
+    "llr_range_hist": [
+      -14.108212260964475,
+      -5.557716891330918e-05
+    ],
+    "llr_range_ordered": [
+      -14.108212260964475,
+      -6.417910449967528e-05
+    ],
+    "llr_range_bp": [
+      -42.346439361572266,
+      0.0
+    ],
+    "class_prior_true": [
+      0.3331,
+      0.3343,
+      0.3326
+    ]
+  }
+}
