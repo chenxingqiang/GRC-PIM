@@ -92,7 +92,7 @@ Note: dedicated ρ = 0.9 files exist for seeds 1–3 at the 1024-symbol scale an
 | Feature-group dropout | 2,000 codewords, seed 1 | `supplementary/feature_dropout_1024.json` |
 | Area-projection sensitivity | From synthesis output | `area_sensitivity/compute_area_sensitivity.py` |
 
-E6 `reproducibility_manifest.json` records the commit at which the report was generated; the data-generation commit of each block file is in its own `config`. A later report commit over unchanged block files (their SHA256 are listed) is expected, not a provenance gap.
+E6 `reproducibility_manifest.json` records the commit at which the report was generated; the data-generation commit of each block file is in its own `config`. A later report commit over unchanged block files (their SHA256 are listed) is expected, not a provenance gap. Pattern-support and backoff statistics are produced by `scripts/audit_e6.py` from its own draws, not from the ten-seed blocks: a 2,000-codeword draw (seed 909) for the support counts and an independent 1,000-codeword draw (seed 9001) for the backoff rate; the ten-seed archives store no per-pattern counts.
 
 The device-calibrated cross-check replaces the noise physics with a third-party model. It is a model-to-model transfer and does not substitute for measured device data.
 
