@@ -1,7 +1,4 @@
 {
-  "git_commit": "fe636c3010ec801896712d6efa060a5d648b13ed",
-  "git_commit_note": "commit at report generation; the data-generation commit of each block file is recorded in its own config",
-  "n_block_files": 9,
   "block_files": {
     "e6_original_K2_s1.json": "b618c2b21c3281a1f903396e48e7d98ea3d15c4840916bb8051a6db3ebb9fc87",
     "e6_original_K2_s2.json": "664214b1a75311e6f48b6b1764a8461cdbd35f4c14e2f8a5aefbfc8d18634794",
@@ -13,6 +10,13 @@
     "e6_stationary_K3_s2.json": "1bb99628145c71a8092759baaca98f3750b9cedc3c8fe67a2462930d3d3f313f",
     "e6_stationary_K3_s3.json": "8e00ccf0023dba371171c2e01996a265657256b1e7dba5665e9c780dd4b6db91"
   },
+  "bootstrap_reps": 10000,
+  "contrasts": [
+    "hist_vs_grc",
+    "ordered_vs_hist"
+  ],
+  "git_commit": "fe636c3010ec801896712d6efa060a5d648b13ed",
+  "git_commit_note": "commit at report generation; the block files record their full channel/seed configuration but do not embed the commit that generated them, so the generation commit of the historical blocks is not recoverable from the archives",
   "methods": [
     "Bp",
     "temperature",
@@ -20,9 +24,5 @@
     "ordered_lut",
     "grc"
   ],
-  "contrasts": [
-    "hist_vs_grc",
-    "ordered_vs_hist"
-  ],
-  "bootstrap_reps": 10000
+  "n_block_files": 9
 }

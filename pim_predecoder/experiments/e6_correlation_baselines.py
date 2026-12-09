@@ -123,8 +123,10 @@ def lut_llr(ids, cnt, bp, alpha, min_count=0, fallback=None):
 def load_grc(repo, seed, device="cpu"):
     cache = Path(repo) / "pim_predecoder/_cache"
     p = cache / f"gemv_k1024_n1088_r16_17_T4_d5e-03_b5e-03_s600_bs48_h24_seed{seed}.pt"
-    if not p.exists():
-        p = cache / "gemv_k1024_n1088_r16_17_T4_d5e-03_b5e-03_s600_bs48_h24_seed1.pt"
+    if not p.is_file():
+        raise FileNotFoundError(
+            f"Required GRC checkpoint missing: {p}. Refusing to substitute another "
+            f"seed's checkpoint, which would silently change the experiment protocol.")
     m = GEMVResidualCalibrator(in_features=13, hidden=24, clip=2.0)
     m.load_state_dict(torch.load(str(p), map_location=device)); m.eval()
     return m
