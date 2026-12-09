@@ -10,6 +10,11 @@ import argparse, glob as G, hashlib, json, subprocess
 from pathlib import Path
 import numpy as np
 
+GIT_COMMIT_NOTE = (
+    "commit at report generation; the block files record their full channel/seed "
+    "configuration but do not embed the commit that generated them, so the "
+    "generation commit of the historical blocks is not recoverable from the archives")
+
 METHODS = ["Bp", "temperature", "hist_lut", "ordered_lut", "grc"]
 CONTRASTS = [("hist_vs_grc", "hist_lut", "grc"), ("ordered_vs_hist", "ordered_lut", "hist_lut")]
 
@@ -128,7 +133,7 @@ def main():
     except Exception:
         sha = None
     manifest = {"git_commit": sha,
-                "git_commit_note": "commit at report generation; the data-generation commit of each block file is recorded in its own config",
+                "git_commit_note": GIT_COMMIT_NOTE,
                 "n_block_files": len(file_hashes), "block_files": file_hashes,
                 "methods": METHODS, "contrasts": [c[0] for c in CONTRASTS], "bootstrap_reps": a.reps}
     (od / "reproducibility_manifest.json").write_text(json.dumps(manifest, indent=2))
