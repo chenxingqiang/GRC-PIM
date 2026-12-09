@@ -301,7 +301,7 @@ Cite the GRC-PIM manuscript and this software; metadata is in [`CITATION.cff`](C
 
 ## E6 — correlation-aware likelihood baselines
 
-Same multi-cycle reads, same GF(3) BP decoder; methods: B′, temperature-scaled B′, order-invariant histogram LUT (35 states), ordered LUT (256 states, hierarchical backoff), and the GRC residual with its external block gate off. Full headline: K=3, ten seeds, 10^5 codewords/seed (50 blocks of 2,000), original and stationary channels.
+Same multi-cycle reads, same GF(3) BP decoder; methods: B′, temperature-scaled B′, order-invariant histogram LUT (35 states), ordered LUT (256 states, hierarchical backoff), and the GRC residual with its external block-level abstention off (the learned per-symbol multiplier g(x) inside the residual mapping is retained; this is not a g(x)=1 ablation). NLL and Brier are pooled from per-block sums; ECE is available only for the matched diagnostic (the full-scale blocks predate the field, so it is reported as NA there, never as a block-mean substitute). Full headline: K=3, ten seeds, 10^5 codewords/seed (50 blocks of 2,000), original and stationary channels.
 
 ```bash
 python3 -m pim_predecoder.experiments.e6_correlation_baselines \

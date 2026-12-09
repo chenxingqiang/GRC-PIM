@@ -31,7 +31,8 @@ def bb(d):
 
 
 def bern(d, m):
-    return np.array([b["methods"][m].get("nll_sum", 0.0) for b in d["blocks"]], float)
+    # Missing calibration fields must fail loudly, never silently count as 0.
+    return np.array([b["methods"][m]["nll_sum"] for b in d["blocks"]], float)
 
 
 def main():
@@ -94,15 +95,21 @@ def main():
         calib = {}
         for m in METHODS:
             nll = sum(bern(d, m).sum() for d in seeds.values())
-            brier = sum(b["methods"][m].get("brier_sum", 0.0)
+            brier = sum(b["methods"][m]["brier_sum"]
                         for d in seeds.values() for b in d["blocks"])
-            eces = [b["methods"][m]["ece"] for d in seeds.values()
-                    for b in d["blocks"] if "ece" in b["methods"][m]]
+            # Block-mean ECE is NOT the pooled ECE (bin statistics were not
+            # archived); report it only when every block carries the field,
+            # under a name that says what it is.
+            all_blocks = [b["methods"][m] for d in seeds.values() for b in d["blocks"]]
+            eces = [b["ece"] for b in all_blocks if "ece" in b]
+            ece_bm = (sum(eces) / len(eces)) if len(eces) == len(all_blocks) and eces else None
             calib[m] = {"nll_per_symbol": nll / nsym,
                         "brier_per_symbol": brier / nsym,
-                        "ece_mean_15bin": (sum(eces) / len(eces)) if eces else None}
+                        "ece_block_mean_15bin": ece_bm,
+                        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; "
+                                    "null where blocks predate the field"}
             calib_rows.append((f"{ch}_K{k}", m, nll / nsym, brier / nsym,
-                               (sum(eces) / len(eces)) if eces else ""))
+                               ece_bm if ece_bm is not None else "NA"))
         summary[f"{ch}_K{k}"] = {"bits": bits, "counts": err, "ber": {m: err[m] / bits for m in METHODS},
                                  "gain_vs_Bp": gain, "ci95": ci, "pairwise": pair,
                                  "calibration": calib, "seeds": sid, "n_seeds": len(sid), "n_blocks": sum(len(d["blocks"]) for d in seeds.values())}
@@ -120,7 +127,9 @@ def main():
         sha = subprocess.check_output(["git", "-C", a.repo, "rev-parse", "HEAD"], text=True).strip()
     except Exception:
         sha = None
-    manifest = {"git_commit": sha, "n_block_files": len(file_hashes), "block_files": file_hashes,
+    manifest = {"git_commit": sha,
+                "git_commit_note": "commit at report generation; the data-generation commit of each block file is recorded in its own config",
+                "n_block_files": len(file_hashes), "block_files": file_hashes,
                 "methods": METHODS, "contrasts": [c[0] for c in CONTRASTS], "bootstrap_reps": a.reps}
     (od / "reproducibility_manifest.json").write_text(json.dumps(manifest, indent=2))
 
@@ -132,7 +141,7 @@ def main():
     csv("per_seed.csv", ["cell", "seed", "method", "bit_errors", "n_bits", "ber"], per_seed_rows)
     csv("per_block.csv", ["cell", "seed", "block", "method", "bit_errors", "n_bits"], per_block_rows)
     csv("pairwise_comparison.csv", ["cell", "contrast", "ratio", "ci_lo", "ci_hi"], pair_rows)
-    csv("calibration_metrics.csv", ["cell", "method", "nll_per_symbol", "brier_per_symbol", "ece_mean_15bin"], calib_rows)
+    csv("calibration_metrics.csv", ["cell", "method", "nll_per_symbol", "brier_per_symbol", "ece_block_mean_15bin"], calib_rows)
 
     for key, v in summary.items():
         g = "  ".join(f"{m}:{v['gain_vs_Bp'][m]:.2f}[{v['ci95'][m][0]:.2f},{v['ci95'][m][1]:.2f}]" for m in METHODS if m != "Bp")

@@ -64,27 +64,32 @@
       "Bp": {
         "nll_per_symbol": 0.018051450572242493,
         "brier_per_symbol": 0.010629787226102614,
-        "ece_mean_15bin": 0.00042036027951421054
+        "ece_block_mean_15bin": 0.00042036027951421054,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "temperature": {
         "nll_per_symbol": 0.016086647592895905,
         "brier_per_symbol": 0.010624769635321128,
-        "ece_mean_15bin": 0.00024411137253827687
+        "ece_block_mean_15bin": 0.00024411137253827687,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "hist_lut": {
         "nll_per_symbol": 0.0161657709613106,
         "brier_per_symbol": 0.010624287538225483,
-        "ece_mean_15bin": 0.0002742409007368193
+        "ece_block_mean_15bin": 0.0002742409007368193,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "ordered_lut": {
         "nll_per_symbol": 0.012155686353631458,
         "brier_per_symbol": 0.007610277608744819,
-        "ece_mean_15bin": 0.0014344220912832844
+        "ece_block_mean_15bin": 0.0014344220912832844,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "grc": {
         "nll_per_symbol": 0.01757285616430944,
         "brier_per_symbol": 0.011254266854714347,
-        "ece_mean_15bin": 0.0022108926631364124
+        "ece_block_mean_15bin": 0.0022108926631364124,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       }
     },
     "seeds": [
@@ -160,27 +165,32 @@
       "Bp": {
         "nll_per_symbol": 0.017068531152904576,
         "brier_per_symbol": 0.010515634066699154,
-        "ece_mean_15bin": 0.00038130393426354087
+        "ece_block_mean_15bin": 0.00038130393426354087,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "temperature": {
         "nll_per_symbol": 0.015625670775511136,
         "brier_per_symbol": 0.010511223152392507,
-        "ece_mean_15bin": 0.00020089914161179083
+        "ece_block_mean_15bin": 0.00020089914161179083,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "hist_lut": {
         "nll_per_symbol": 0.015682102429371424,
         "brier_per_symbol": 0.010527666042493736,
-        "ece_mean_15bin": 0.0003313255784028779
+        "ece_block_mean_15bin": 0.0003313255784028779,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "ordered_lut": {
         "nll_per_symbol": 0.011984711371130633,
         "brier_per_symbol": 0.007670435781656563,
-        "ece_mean_15bin": 0.0013819034001278689
+        "ece_block_mean_15bin": 0.0013819034001278689,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "grc": {
         "nll_per_symbol": 0.016759132725938732,
         "brier_per_symbol": 0.01116042154192477,
-        "ece_mean_15bin": 0.0021751588616702898
+        "ece_block_mean_15bin": 0.0021751588616702898,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       }
     },
     "seeds": [
@@ -256,27 +266,32 @@
       "Bp": {
         "nll_per_symbol": 0.1548112064519171,
         "brier_per_symbol": 0.03397927674151111,
-        "ece_mean_15bin": 0.01352328109494502
+        "ece_block_mean_15bin": 0.01352328109494502,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "temperature": {
         "nll_per_symbol": 0.05650858183984226,
         "brier_per_symbol": 0.03094702242995334,
-        "ece_mean_15bin": 0.01560715636997943
+        "ece_block_mean_15bin": 0.01560715636997943,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "hist_lut": {
         "nll_per_symbol": 0.04144823300914848,
         "brier_per_symbol": 0.02719899613483087,
-        "ece_mean_15bin": 0.003310667207013535
+        "ece_block_mean_15bin": 0.003310667207013535,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "ordered_lut": {
         "nll_per_symbol": 0.03848078559478947,
         "brier_per_symbol": 0.025552311419727882,
-        "ece_mean_15bin": 0.0042685154846011045
+        "ece_block_mean_15bin": 0.0042685154846011045,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       },
       "grc": {
         "nll_per_symbol": 0.10646959630292696,
         "brier_per_symbol": 0.034549028136678095,
-        "ece_mean_15bin": 0.014961769700974384
+        "ece_block_mean_15bin": 0.014961769700974384,
+        "ece_note": "block-mean of per-block 15-bin ECE, not pooled ECE; null where blocks predate the field"
       }
     },
     "seeds": [

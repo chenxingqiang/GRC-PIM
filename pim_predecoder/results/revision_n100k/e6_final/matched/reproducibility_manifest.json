@@ -1,5 +1,6 @@
 {
-  "git_commit": "d86de5c1c2011d28af24dfcf6b2295e841bb5544",
+  "git_commit": "fe636c3010ec801896712d6efa060a5d648b13ed",
+  "git_commit_note": "commit at report generation; the data-generation commit of each block file is recorded in its own config",
   "n_block_files": 9,
   "block_files": {
     "e6_original_K2_s1.json": "b618c2b21c3281a1f903396e48e7d98ea3d15c4840916bb8051a6db3ebb9fc87",
